@@ -47,3 +47,15 @@ CREATE TABLE IF NOT EXISTS demandes_humain (
   statut          TEXT        NOT NULL DEFAULT 'nouvelle',
   cree_le         TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Poste conseillère : qui a la main sur la conversation
+--   assistant   : l'assistante automatique répond
+--   attente     : la cliente a demandé une conseillère
+--   conseillere : une conseillère répond (l'assistante se tait)
+--   close       : clôturée par la conseillère (l'assistante reprend au prochain message)
+ALTER TABLE conversations ADD COLUMN IF NOT EXISTS statut      TEXT        NOT NULL DEFAULT 'assistant';
+ALTER TABLE conversations ADD COLUMN IF NOT EXISTS conseillere TEXT;
+ALTER TABLE conversations ADD COLUMN IF NOT EXISTS echecs      INTEGER     NOT NULL DEFAULT 0;
+ALTER TABLE conversations ADD COLUMN IF NOT EXISTS demande_le  TIMESTAMPTZ;
+ALTER TABLE conversations ADD COLUMN IF NOT EXISTS vu_le       TIMESTAMPTZ;
+CREATE INDEX IF NOT EXISTS conversations_statut_idx ON conversations (statut);

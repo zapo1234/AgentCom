@@ -45,23 +45,71 @@ function ecrireId(id: string) {
   }
 }
 
-/** Affiche le texte avec retours à la ligne et **gras**, sans HTML brut. */
-function TexteMisEnForme({ texte }: { texte: string }) {
+/**
+ * Affiche le texte avec retours à la ligne et **gras**, sans HTML brut.
+ * Les lignes « ▸ question » deviennent des questions cliquables.
+ */
+/** Ligne « [Texte](https://….elyamaje.com/…) » : bouton qui ouvre la page dans un nouvel onglet. */
+function lienBouton(ligne: string): { texte: string; url: string } | null {
+  const m = ligne.trim().match(/^\[([^\]]+)\]\((https:\/\/[^)\s]+)\)$/);
+  if (!m) return null;
+  try {
+    const hote = new URL(m[2]).hostname;
+    // Uniquement les sites Elyamaje : aucun lien externe ne peut être injecté dans le chat.
+    if (hote !== "elyamaje.com" && !hote.endsWith(".elyamaje.com")) return null;
+  } catch {
+    return null;
+  }
+  return { texte: m[1], url: m[2] };
+}
+
+interface Page {
+  texte: string;
+  url: string;
+}
+
+function TexteMisEnForme({
+  texte,
+  onChoisir,
+  onOuvrir,
+}: {
+  texte: string;
+  onChoisir?: (q: string) => void;
+  onOuvrir?: (page: Page) => void;
+}) {
   const lignes = texte.split("\n");
   return (
     <>
-      {lignes.map((ligne, i) => (
+      {lignes.map((ligne, i) => {
+        const lien = onOuvrir ? lienBouton(ligne) : null;
+        return (
         <Fragment key={i}>
-          {ligne.split(/(\*\*[^*]+\*\*)/g).map((morceau, j) =>
-            morceau.startsWith("**") && morceau.endsWith("**") && morceau.length > 4 ? (
-              <strong key={j}>{morceau.slice(2, -2)}</strong>
-            ) : (
-              <Fragment key={j}>{morceau}</Fragment>
-            ),
+          {lien ? (
+            <button type="button" className="bouton-lien" onClick={() => onOuvrir?.(lien)}>
+              {lien.texte}
+            </button>
+          ) : null}
+          {lien ? (
+            i < lignes.length - 1 && <br />
+          ) :onChoisir && ligne.startsWith("▸ ") ? (
+            <button type="button" className="question-cliquable" onClick={() => onChoisir(ligne.slice(2).trim())}>
+              {ligne.slice(2).trim()}
+            </button>
+          ) : (
+            <>
+              {ligne.split(/(\*\*[^*]+\*\*)/g).map((morceau, j) =>
+                morceau.startsWith("**") && morceau.endsWith("**") && morceau.length > 4 ? (
+                  <strong key={j}>{morceau.slice(2, -2)}</strong>
+                ) : (
+                  <Fragment key={j}>{morceau}</Fragment>
+                ),
+              )}
+              {i < lignes.length - 1 && <br />}
+            </>
           )}
-          {i < lignes.length - 1 && <br />}
         </Fragment>
-      ))}
+        );
+      })}
     </>
   );
 }
@@ -72,7 +120,10 @@ export default function Chat() {
   const [saisie, setSaisie] = useState("");
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [pageOuverte, setPageOuverte] = useState<Page | null>(null);
   const [modeSansIa, setModeSansIa] = useState(false);
+  // Qui a la main : assistant, attente (d'une conseillère), conseillere, close.
+  const [statut, setStatut] = useState("assistant");
   const finRef = useRef<HTMLDivElement>(null);
   const champRef = useRef<HTMLTextAreaElement>(null);
 
@@ -89,10 +140,34 @@ export default function Chat() {
     if (existant) {
       fetch(`/api/chat?conversationId=${encodeURIComponent(id)}`)
         .then((r) => (r.ok ? r.json() : { messages: [] }))
-        .then((d: { messages: Message[] }) => setMessages(d.messages ?? []))
+        .then((d: { messages: Message[]; statut?: string }) => {
+          setMessages(d.messages ?? []);
+          setStatut(d.statut ?? "assistant");
+        })
         .catch(() => {});
     }
   }, []);
+
+  // Une conseillère est attendue ou répond : on récupère ses messages toutes les 3 secondes.
+  useEffect(() => {
+    if (!conversationId || enCours || (statut !== "attente" && statut !== "conseillere")) return;
+    const minuteur = setInterval(() => {
+      fetch(`/api/chat?conversationId=${encodeURIComponent(conversationId)}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: { messages: Message[]; statut?: string } | null) => {
+          if (!d) return;
+          setMessages((actuels) =>
+            d.messages.length !== actuels.length ||
+            d.messages[d.messages.length - 1]?.texte !== actuels[actuels.length - 1]?.texte
+              ? d.messages
+              : actuels,
+          );
+          setStatut(d.statut ?? "assistant");
+        })
+        .catch(() => {});
+    }, 3000);
+    return () => clearInterval(minuteur);
+  }, [conversationId, enCours, statut]);
 
   useEffect(() => {
     finRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -114,6 +189,7 @@ export default function Chat() {
         body: JSON.stringify({ conversationId, message: contenu }),
       });
       setModeSansIa(rep.headers.get("X-Agent-Mode") === "sans-ia");
+      if (rep.headers.get("X-Statut")) setStatut(rep.headers.get("X-Statut")!);
       if (!rep.ok || !rep.body) {
         const d = await rep.json().catch(() => ({}));
         throw new Error(d.erreur ?? "Le service est momentanément indisponible.");
@@ -137,6 +213,8 @@ export default function Chat() {
       // Retire la bulle de réponse restée vide.
       setMessages((m) => (m[m.length - 1]?.texte === "" ? m.slice(0, -1) : m));
     } finally {
+      // Pas de réponse automatique (une conseillère a la main) : on retire la bulle vide.
+      setMessages((m) => (m[m.length - 1]?.role === "assistant" && m[m.length - 1]?.texte === "" ? m.slice(0, -1) : m));
       setEnCours(false);
       champRef.current?.focus();
     }
@@ -149,10 +227,12 @@ export default function Chat() {
     setConversationId(id);
     setMessages([]);
     setErreur(null);
+    setStatut("assistant");
     champRef.current?.focus();
   }
 
   const attenteReponse = enCours && messages[messages.length - 1]?.texte === "";
+  const avecConseillere = statut === "attente" || statut === "conseillere";
 
   return (
     <section className="chat" aria-label="Discussion avec la conseillère Elyamaje">
@@ -161,8 +241,24 @@ export default function Chat() {
         <div className="chat-identite">
           <h1>Elyamaje</h1>
           <p>
-            <span className="pastille" aria-hidden="true" /> Conseillère en ligne          </p>
+            <span className="pastille" aria-hidden="true" />{" "}
+            {statut === "attente"
+              ? "En attente d'une conseillère…"
+              : statut === "conseillere"
+                ? "Une conseillère vous répond"
+                : "Assistant en ligne"}
+          </p>
         </div>
+        {!avecConseillere && (
+          <button
+            type="button"
+            className="bouton-secondaire bouton-conseillere"
+            onClick={() => envoyer("Parler à une conseillère")}
+            disabled={enCours}
+          >
+            👩 Conseillère
+          </button>
+        )}
         <button type="button" className="bouton-secondaire" onClick={nouvelleConversation} disabled={enCours}>
           Nouvelle conversation
         </button>
@@ -182,9 +278,22 @@ export default function Chat() {
         )}
 
         {messages.map((m, i) =>
-          m.role === "assistant" && m.texte === "" ? null : (
-            <div key={i} className={`bulle ${m.role === "user" ? "bulle-client" : "bulle-agent"}`}>
-              <TexteMisEnForme texte={m.texte} />
+          m.role === "assistant" && m.texte === "" ? null : m.role === "assistant" && m.texte.startsWith("🔔") ? (
+            <div key={i} className="chat-avis" role="status">
+              <TexteMisEnForme texte={m.texte.replace(/^🔔\s*/, "")} />
+            </div>
+          ) : (
+            <div
+              key={i}
+              className={`bulle ${
+                m.role === "user" ? "bulle-client" : m.texte.startsWith("👩") ? "bulle-agent bulle-conseillere" : "bulle-agent"
+              }`}
+            >
+              <TexteMisEnForme
+                texte={m.texte}
+                onChoisir={m.role === "assistant" ? envoyer : undefined}
+                onOuvrir={m.role === "assistant" ? setPageOuverte : undefined}
+              />
             </div>
           ),
         )}
@@ -233,6 +342,21 @@ export default function Chat() {
       <p className="chat-mention">
         Assistant Elyamaje : nous vous répondons en temps réel. Pour toute question urgente, appelez-nous au 04 91 84 77 50.
       </p>
+
+      {/* Page Elyamaje (suivi, fidélité) affichée par-dessus le chat : la conversation reste intacte dessous. */}
+      {pageOuverte && (
+        <div className="page-integree" role="dialog" aria-label={pageOuverte.texte}>
+          <div className="page-integree-barre">
+            <button type="button" className="bouton-retour" onClick={() => setPageOuverte(null)}>
+              ← Revenir au chat
+            </button>
+            <a href={pageOuverte.url} target="_blank" rel="noopener noreferrer" className="page-integree-onglet">
+              Ouvrir dans un onglet ↗
+            </a>
+          </div>
+          <iframe src={pageOuverte.url} title={pageOuverte.texte} className="page-integree-cadre" />
+        </div>
+      )}
     </section>
   );
 }

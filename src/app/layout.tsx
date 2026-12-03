@@ -8,7 +8,7 @@ const texte = Montserrat({ subsets: ["latin"], variable: "--police-texte", displ
 const titre = Playfair_Display({ subsets: ["latin"], variable: "--police-titre", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Elyamaje — Conseillère en ligne",
+  title: "Elyamaje — Assistant en ligne",
   description: "Posez vos questions sur nos produits, la livraison et nos formations en onglerie.",
 };
 

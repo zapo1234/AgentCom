@@ -1,6 +1,16 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { faireRepondreAgent } from "@/lib/agent";
-import { repondreSansIa } from "@/lib/agentSansIa";
+import { estReponseEchec, repondreSansIa } from "@/lib/agentSansIa";
+import {
+  MESSAGE_ATTENTE,
+  MESSAGE_HORS_HORAIRES,
+  TEXTE_BOUTON,
+  changerStatut,
+  demandeConseillere,
+  horairesOuverts,
+  lireStatut,
+  noterReponse,
+} from "@/lib/conseillere";
 import { modeAgent } from "@/lib/mode";
 import {
   assurerConversation,
@@ -22,7 +32,8 @@ export async function GET(req: Request) {
   const id = new URL(req.url).searchParams.get("conversationId") ?? "";
   if (!UUID.test(id)) return Response.json({ messages: [] });
   const historique = await chargerHistorique(id);
-  return Response.json({ messages: versAffichage(historique) });
+  const { statut } = await lireStatut(id);
+  return Response.json({ messages: versAffichage(historique), statut });
 }
 
 /** POST /api/chat : envoie un message et reçoit la réponse en flux continu. */
@@ -56,6 +67,24 @@ export async function POST(req: Request) {
   const messageClient: MessageApi = { role: "user", content: message };
   await enregistrerMessages(conversationId, [messageClient]);
 
+  // Poste conseillère : une conseillère a la main (ou est attendue) → l'assistante se tait.
+  const etat = await lireStatut(conversationId);
+  const entetesTexte = (statut: string) => ({
+    "Content-Type": "text/plain; charset=utf-8",
+    "Cache-Control": "no-cache",
+    "X-Statut": statut,
+  });
+  if (etat.statut === "attente" || etat.statut === "conseillere") {
+    return new Response("", { headers: entetesTexte(etat.statut) });
+  }
+  if (demandeConseillere(message)) {
+    const texte = horairesOuverts() ? MESSAGE_ATTENTE : MESSAGE_HORS_HORAIRES;
+    await changerStatut(conversationId, "attente");
+    await enregistrerMessages(conversationId, [{ role: "assistant", content: [{ type: "text", text: texte }] }]);
+    return new Response(texte, { headers: entetesTexte("attente") });
+  }
+  if (etat.statut === "close") await changerStatut(conversationId, "assistant");
+
   const mode = modeAgent();
   const encodeur = new TextEncoder();
   const flux = new ReadableStream<Uint8Array>({
@@ -72,7 +101,14 @@ export async function POST(req: Request) {
           .filter((m) => m.role === "user")
           .map((m) => m.texte)
           .slice(-2);
-        const texte = await repondreSansIa(message, conversationId, precedents);
+        let texte = await repondreSansIa(message, conversationId, precedents);
+        // Deux réponses ratées d'affilée : on propose une conseillère.
+        const echecs = await noterReponse(conversationId, estReponseEchec(texte));
+        if (echecs >= 2 && !texte.includes(TEXTE_BOUTON)) {
+          texte +=
+            "\n\nJe ne parviens pas à vous répondre précisément. Voulez-vous échanger avec une conseillère ?\n▸ " +
+            TEXTE_BOUTON;
+        }
         envoyer(texte);
         await enregistrerMessages(conversationId, [
           { role: "assistant", content: [{ type: "text", text: texte }] },
@@ -122,6 +158,7 @@ export async function POST(req: Request) {
       "Cache-Control": "no-cache, no-transform",
       "X-Accel-Buffering": "no",
       "X-Agent-Mode": mode,
+      "X-Statut": "assistant",
     },
   });
 }

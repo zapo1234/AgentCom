@@ -1,5 +1,6 @@
+import { TEXTE_BOUTON } from "./conseillere";
 import { pool } from "./db";
-import { IndexFaq, motsCles, normaliser, type EntreeFaq } from "./recherche";
+import { IndexFaq, motsCles, normaliser, type EntreeFaq, type Resultat } from "./recherche";
 
 const CONTACT =
   "Notre équipe est joignable au **04 91 84 77 50** (du lundi au vendredi, 9h–17h30) ou via le formulaire du centre d'aide sur elyamaje.com.";
@@ -9,6 +10,7 @@ const SEUIL_PROPOSITION = 0.3; // entre les deux : on propose les sujets proches
 
 // L'index est reconstruit au plus une fois par minute (la FAQ change rarement).
 let index: IndexFaq | null = null;
+let toutesLesEntrees: EntreeFaq[] = [];
 let indexeLe = 0;
 
 async function obtenirIndex(): Promise<IndexFaq> {
@@ -17,9 +19,93 @@ async function obtenirIndex(): Promise<IndexFaq> {
       "SELECT section, question, formulations, reponse FROM faq_entries ORDER BY ordre",
     );
     index = new IndexFaq(rows);
+    toutesLesEntrees = rows;
     indexeLe = Date.now();
   }
   return index;
+}
+
+// ---------------------------------------------------------------------------
+// Grands sujets : pour recadrer la cliente quand on ne comprend pas sa demande
+// ---------------------------------------------------------------------------
+
+interface Sujet {
+  libelle: string; // texte du bouton (envoyé tel quel quand la cliente clique)
+  sections: string[]; // début des noms de sections de la FAQ concernées
+  mots: string[]; // mots qui désignent ce sujet dans une phrase (« je ne parle pas de la livraison »)
+}
+
+const SUJETS: Sujet[] = [
+  { libelle: "Nos produits", sections: ["produits", "les bases", "les essentiels", "les gels"], mots: ["produit", "vernis", "gel", "base", "couleur"] },
+  { libelle: "Ma commande et le paiement", sections: ["commande"], mots: ["commande", "paiement", "payer", "facture"] },
+  { libelle: "La livraison", sections: ["livraison"], mots: ["livraison", "livrer", "livre", "colis", "chronopost"] },
+  { libelle: "Un retour ou un remboursement", sections: ["retours"], mots: ["retour", "retourner", "rembours"] },
+  { libelle: "Les formations", sections: ["formations"], mots: ["formation", "former", "academie"] },
+  { libelle: "Le programme de fidélité", sections: ["programme de fidelite"], mots: ["fidelite", "points", "statut"] },
+  { libelle: "Conseils d'utilisation", sections: ["conseils"], mots: ["conseil", "pose", "decolle", "utilisation"] },
+  { libelle: "Le matériel (lampe, ponceuse…)", sections: ["materiel"], mots: ["materiel", "lampe", "ponceuse", "embout"] },
+  { libelle: "Elyamaje (boutique, contact)", sections: ["a propos"], mots: ["boutique", "contact", "adresse", "telephone"] },
+  { libelle: "Nos points de vente", sections: ["points de vente"], mots: ["revendeur", "magasin", "point"] },
+  { libelle: "Devenir partenaire (collab, revendeur)", sections: ["devenir collaboratrice"], mots: ["partenaire", "collab", "collaboratrice", "revendre"] },
+];
+
+const MAX_PAR_SUJET = 12;
+
+/** La cliente a cliqué (ou écrit) un grand sujet : on liste ses questions. */
+function reponseSujet(message: string): string | null {
+  const n = normaliser(message);
+  const sujet = SUJETS.find((s) => normaliser(s.libelle) === n);
+  if (!sujet) return null;
+  const entrees = toutesLesEntrees.filter((e) => sujet.sections.some((s) => normaliser(e.section).startsWith(s)));
+  if (entrees.length === 0) return null;
+  return (
+    `Voici les questions sur « ${sujet.libelle} » :\n` +
+    listeCliquable(entrees.slice(0, MAX_PAR_SUJET).map((entree) => ({ entree, score: 1 }))) +
+    "\n\nCliquez sur la question qui vous intéresse, ou écrivez votre question plus précisément."
+  );
+}
+
+/** Liste cliquable des grands sujets, sans ceux que la cliente vient d'écarter. */
+function listeSujets(exclus: Sujet[] = []): string {
+  return SUJETS.filter((s) => !exclus.includes(s))
+    .map((s) => `▸ ${s.libelle}`)
+    .join("\n");
+}
+
+const DEMANDE_DE_CADRAGE =
+  "Pouvez-vous me préciser ce que vous voulez savoir ? S'agit-il d'un **produit**, d'une **commande**, d'une **livraison**, d'un **retour**… ? Choisissez le sujet :\n";
+
+// ---------------------------------------------------------------------------
+// Négations : « je ne parle pas de ça », « ce n'est pas ma question »…
+// ---------------------------------------------------------------------------
+
+// Tournures précises seulement : « la couleur ne correspond pas » ou « je n'ai pas reçu »
+// sont de vraies questions, pas des rejets.
+const REJET =
+  /\b(je (ne )?(parle|parlais|demande|demandais|cherche|cherchais) pas (de|du|des|d|la|le|les|l|ca|cela|un|une)|(ce n|c) est pas (ca|cela|ma question|la question|le sujet|de ca|la bonne reponse|ce que je (veux|demande|cherche))|n est pas ma question|rien a voir|(vous n avez|tu n as|t as|vous avez|tu as) (pas|rien) compris|(ca|cela|votre reponse|ta reponse|la reponse) (ne |n )?(repond|correspond) pas|pas la bonne reponse|mauvaise reponse|hors sujet|a cote de la plaque)\b/;
+const REJET_COURT = /^(non|nan|nn|non non|pas ca|non pas ca|non c est pas ca|pas du tout|non pas du tout)$/;
+const FIN_NEGATIVE = /^non (merci|c est bon|ca ira|ca va|rien|pas besoin|plus rien|c est tout)\b/;
+
+/** Réponse quand la cliente rejette la réponse précédente, ou null si ce n'est pas un rejet. */
+function reponseRejet(message: string): { relance?: string; texte?: string } | null {
+  const n = normaliser(message);
+  if (FIN_NEGATIVE.test(n)) {
+    return { texte: "D'accord ! N'hésitez pas si vous avez une autre question, je reste à votre disposition." };
+  }
+  if (!REJET_COURT.test(n) && !REJET.test(n)) return null;
+
+  // « Je ne parle pas de la livraison mais du retour » : on répond sur la partie après « mais ».
+  const apres = message.split(/\b(?:mais|plutôt|plutot)\b/i).slice(1).join(" ").trim();
+  if (apres && motsCles(apres).length > 0) return { relance: apres };
+
+  // Sinon on recadre, sans reproposer le sujet que la cliente vient d'écarter.
+  const exclus = SUJETS.filter((s) => s.mots.some((m) => n.split(" ").some((mot) => mot.startsWith(m))));
+  return {
+    texte:
+      "D'accord, excusez-moi de ne pas avoir bien compris.\n\n" +
+      DEMANDE_DE_CADRAGE +
+      listeSujets(exclus),
+  };
 }
 
 /**
@@ -38,6 +124,8 @@ export function preparerReponse(reponse: string): string {
   });
   let texte = lignes.join("\n").replace(/\n{3,}/g, "\n\n").trim();
   if (transmission || !texte) texte = (texte ? texte + "\n\n" : "") + CONTACT;
+  // Sujet sensible (colis perdu, remboursement…) : on propose aussi une conseillère.
+  if (transmission) texte += "\n▸ " + TEXTE_BOUTON;
   return texte;
 }
 
@@ -45,8 +133,23 @@ const SALUTATIONS = new Set(["bonjour", "bonsoir", "salut", "hello", "coucou", "
 const REMERCIEMENTS = new Set(["merci", "mercii", "thanks", "super", "parfait", "top", "genial", "ok", "daccord", "d accord"]);
 const AU_REVOIR = new Set(["au revoir", "bonne journee", "bonne soiree", "a bientot", "bye", "ciao"]);
 
+// Mots sans sujet précis dans un remerciement : « merci pour les informations », « merci c'est clair ».
+const MOTS_DE_REMERCIEMENT = new Set(
+  motsCles(
+    "information informations info infos renseignement renseignements réponse réponses aide explication explications " +
+      "précision précisions conseil conseils retour rapidité gentillesse disponibilité patience accueil service " +
+      "super top parfait génial cool nickel clair compris tout beaucoup infiniment énormément bien gentil gentille " +
+      "journée soirée week-end bonne ok daccord remercie remercier rapide vite",
+  ),
+);
+const MARQUES_DE_MERCI = /\b(merci|mercii|merciii|thanks|thank you|remercie|remercier)\b/;
+
 function reponseCourtoisie(message: string): string | null {
   const n = normaliser(message);
+  // Remerciement sans nouvelle question (« merci pour les informations ») : on ne cherche pas dans la FAQ.
+  if (MARQUES_DE_MERCI.test(n) && !message.includes("?") && motsCles(message).every((m) => MOTS_DE_REMERCIEMENT.has(m))) {
+    return "Avec plaisir ! N'hésitez pas si vous avez une autre question, je reste à votre disposition.";
+  }
   if (AU_REVOIR.has(n) || [...AU_REVOIR].some((f) => n.startsWith(f) && n.length < f.length + 15)) {
     return "Merci pour votre visite et à bientôt chez Elyamaje !";
   }
@@ -57,9 +160,61 @@ function reponseCourtoisie(message: string): string | null {
     if (mots.some((m) => REMERCIEMENTS.has(m))) {
       return "Avec plaisir ! Avez-vous une autre question ?";
     }
-    return "Bonjour ! Comment puis-je vous aider ? Vous pouvez me poser vos questions sur nos produits, la livraison, les retours ou nos formations.";
+    return "Bonjour je suis l'assitante Elyamaje ! Comment puis-je vous aider ? Vous pouvez me poser vos questions sur nos produits, la livraison, les retours ou nos formations.";
   }
   return null;
+}
+
+/**
+ * Questions proposées au client. Le préfixe « ▸ » rend la ligne cliquable
+ * dans le chat (un clic envoie la question).
+ */
+function listeCliquable(resultats: Resultat[]): string {
+  return resultats.map((r) => `▸ ${r.entree.question}`).join("\n");
+}
+
+const MAX_PROPOSITIONS = 6;
+const SEUIL_SUGGESTION_LIEE = 0.45; // « Sur le même sujet » : seulement les questions vraiment liées
+
+const MAX_QUESTIONS_LIEES = 4;
+
+/** « Autres questions sur « facture » : … » sous une réponse, sans répéter ce qui est déjà affiché. */
+function questionsLiees(majeurs: { mot: string; resultats: Resultat[] }[], dejaCitees: Set<EntreeFaq>): string {
+  for (const { mot, resultats } of majeurs) {
+    const restantes = resultats.filter((r) => !dejaCitees.has(r.entree)).slice(0, MAX_QUESTIONS_LIEES);
+    if (restantes.length > 0) return `\n\nAutres questions sur « ${mot} » :\n` + listeCliquable(restantes);
+  }
+  return "";
+}
+
+/** Message court sans phrase construite : « chronopost », « kwik gel », « frais de port ». */
+function estMotCle(message: string): boolean {
+  const n = normaliser(message);
+  const nbMots = n.split(" ").filter(Boolean).length;
+  const nbCles = motsCles(message).length;
+  return nbCles >= 1 && nbCles <= 2 && nbMots <= 4;
+}
+
+function reponseParMotCle(trouves: Resultat[], message: string): string | null {
+  if (trouves.length === 0) return null;
+  const [premier, second] = trouves;
+
+  // Une seule réponse, ou une réponse nettement plus pertinente : on répond directement.
+  const domine = premier.score >= SEUIL_SUR && (!second || premier.score - second.score >= 0.15);
+  if (trouves.length === 1 || domine) {
+    let texte = preparerReponse(premier.entree.reponse);
+    const autres = trouves.slice(1, 4).filter((r) => r.score >= SEUIL_SUGGESTION_LIEE);
+    if (autres.length > 0) texte += "\n\nSur le même sujet :\n" + listeCliquable(autres);
+    return texte;
+  }
+
+  // Plusieurs réponses possibles : on propose les questions.
+  const mot = message.trim().replace(/[?!.]+$/, "");
+  return (
+    `✨ Explorez nos réponses sur « ${mot} » et trouvez en un clic l'information qu'il vous faut :\n` +
+    listeCliquable(trouves.slice(0, MAX_PROPOSITIONS)) +
+    "\n\nCliquez sur la question qui vous intéresse, ou écrivez-la pour obtenir la réponse."
+  );
 }
 
 /** Calcule la réponse du mode sans IA pour un message du client. */
@@ -68,17 +223,53 @@ export async function repondreSansIa(
   conversationId: string,
   precedents: string[] = [],
 ): Promise<string> {
+  const index = await obtenirIndex();
+
+  // La cliente a choisi un grand sujet dans la liste proposée.
+  const sujet = reponseSujet(message);
+  if (sujet) return sujet;
+
+  // « Je ne parle pas de ça », « non ce n'est pas ma question »…
+  const rejet = reponseRejet(message);
+  if (rejet?.relance) return repondreSansIa(rejet.relance, conversationId);
+  if (rejet?.texte) return rejet.texte;
+
   const politesse = reponseCourtoisie(message);
   if (politesse) return politesse;
 
-  const resultats = (await obtenirIndex()).chercherAvecContexte(message, precedents, 3, SEUIL_SUR);
+  // Phrase identique à une question ou à une formulation connue (« où est mon colis ») : réponse directe.
+  const n = normaliser(message);
+  const exacte = toutesLesEntrees.find(
+    (e) => normaliser(e.question) === n || e.formulations.split("/").some((f) => normaliser(f) === n),
+  );
+  if (exacte) return preparerReponse(exacte.reponse);
+
+  const resultats = index.chercherAvecContexte(message, precedents, 3, SEUIL_SUR);
   const [premier, ...autres] = resultats;
+
+  // Mot-clé seul (« chronopost », « scalapay », « hema »…) : on cherche ce mot
+  // dans toutes les réponses, sauf si la conversation a donné un sens précis au message.
+  const contexteUtilise = premier && premier.entree !== index.chercher(message, 1)[0]?.entree;
+  if (!contexteUtilise && estMotCle(message)) {
+    const reponse = reponseParMotCle(index.parMotCle(message), message);
+    if (reponse) return reponse;
+  }
 
   if (premier && premier.score >= SEUIL_SUR) {
     let texte = preparerReponse(premier.entree.reponse);
+    const dejaCitees = new Set<EntreeFaq>([premier.entree]);
     const proches = autres.filter((r) => r.score >= SEUIL_SUR && r.score >= premier.score - 0.08);
     if (proches.length > 0) {
-      texte += "\n\nVous cherchiez peut-être aussi :\n" + proches.map((r) => `- ${r.entree.question}`).join("\n");
+      texte += "\n\nVous cherchiez peut-être aussi :\n" + listeCliquable(proches);
+      proches.forEach((r) => dejaCitees.add(r.entree));
+    }
+    // Mot majeur dans la question (facture, chronopost, ponceuse…) : autres questions sur ce sujet.
+    // Seulement dans la même section que la réponse, pour éviter les suggestions hors sujet.
+    if (!contexteUtilise) {
+      const memeSection = index
+        .motsMajeurs(message)
+        .map((m) => ({ ...m, resultats: m.resultats.filter((r) => r.entree.section === premier.entree.section) }));
+      texte += questionsLiees(memeSection, dejaCitees);
     }
     return texte;
   }
@@ -91,18 +282,49 @@ export async function repondreSansIa(
     ])
     .catch((e) => console.error("[sans-ia] Journalisation impossible :", e));
 
+  // Pas de réponse exacte, mais la question contient un sujet connu : on propose ses questions.
+  const majeurs = index.motsMajeurs(message);
+  if (majeurs.length > 0) {
+    // Les questions qui contiennent le plus de mots majeurs d'abord (« kwik » ET « gel »).
+    const nbSujets = new Map<EntreeFaq, number>();
+    for (const m of majeurs) for (const r of m.resultats) nbSujets.set(r.entree, (nbSujets.get(r.entree) ?? 0) + 1);
+    const vues = new Set<EntreeFaq>();
+    const toutes = majeurs
+      .flatMap((m) => m.resultats)
+      .sort((a, b) => (nbSujets.get(b.entree)! - nbSujets.get(a.entree)!) || b.score - a.score)
+      .filter((r) => !vues.has(r.entree) && vues.add(r.entree));
+    const sujets = majeurs.slice(0, 2).map((m) => `« ${m.mot} »`).join(" et ");
+    return (
+      `Voici les questions liées à ${sujets} :\n` +
+      listeCliquable(toutes.slice(0, MAX_PROPOSITIONS)) +
+      "\n\nCliquez sur la question qui vous intéresse, ou écrivez-la pour obtenir la réponse."
+    );
+  }
+
   const pistes = resultats.filter((r) => r.score >= SEUIL_PROPOSITION);
   if (pistes.length > 0) {
     return (
       "Je ne suis pas certaine d'avoir bien compris. Votre question concerne-t-elle l'un de ces sujets ?\n" +
-      pistes.map((r) => `- ${r.entree.question}`).join("\n") +
-      "\n\nVous pouvez aussi reformuler votre question. " +
-      CONTACT
+      listeCliquable(pistes) +
+      "\n\nSinon, précisez-moi s'il s'agit d'un **produit**, d'une **commande**, d'une **livraison**, d'un **retour**… pour que je vous réponde au mieux."
     );
   }
 
+  // Phrase non comprise : on recadre avec les grands sujets.
   return (
-    "Je n'ai pas encore la réponse à cette question, mais je l'ai transmise à notre équipe pour enrichir nos réponses. " +
+    "Je n'ai pas trouvé de réponse précise à votre demande.\n\n" +
+    DEMANDE_DE_CADRAGE +
+    listeSujets() +
+    "\n\n" +
     CONTACT
+  );
+}
+
+/** Réponse où l'assistante n'a pas trouvé (sert à proposer une conseillère après 2 échecs). */
+export function estReponseEchec(texte: string): boolean {
+  return (
+    texte.startsWith("Je n'ai pas trouvé de réponse précise") ||
+    texte.startsWith("D'accord, excusez-moi de ne pas avoir bien compris") ||
+    texte.startsWith("Je ne suis pas certaine d'avoir bien compris")
   );
 }

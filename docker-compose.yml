@@ -29,6 +29,8 @@ services:
       AGENT_MODE: ${AGENT_MODE:-auto}
       CLAUDE_MODEL: ${CLAUDE_MODEL:-claude-opus-5-5}
       CLAUDE_EFFORT: ${CLAUDE_EFFORT:-low}
+      # Mot de passe du poste conseillère (/conseillere), 8 caractères minimum
+      CONSEILLERE_MOT_DE_PASSE: ${CONSEILLERE_MOT_DE_PASSE:-}
     volumes:
       # La FAQ est lue depuis votre dossier : modifiez-la puis « docker compose restart app ».
       - ./donnees:/app/donnees:ro

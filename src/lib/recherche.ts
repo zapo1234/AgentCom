@@ -228,6 +228,18 @@ const SYNONYMES = new Map<string, string[]>(
   Object.entries(SYNONYMES_BRUTS).map(([cle, liste]) => [racine(normaliser(cle)), liste.flatMap(motsCles)]),
 );
 
+// Mots fréquents dans les phrases des clientes, mais qui ne désignent pas un sujet.
+const PAS_DES_SUJETS = new Set(
+  (
+    "passe passer recu recevoir recoi avoir souci probleme question besoin savoir aide aider " +
+    "mettre met prendre utiliser marche fonctionne normal bizarre envie cherche trouve trouver " +
+    "nouveau nouvelle petit grand bon mauvai merci demande demander ongle " +
+    "info infos information informations renseignement renseignements detail details precision precisions photo lien etes sont situe situes trouve"
+  )
+    .split(/\s+/)
+    .map(racine),
+);
+
 // Poids des mots du message précédent dans une question de suite.
 const POIDS_CONTEXTE = 0.4;
 
@@ -237,6 +249,7 @@ const POIDS_FAIBLE = new Map<string, number>([
   ["quand", 0.5],
   ["combien", 0.5],
   ["venir", 0.4],
+  ["passe", 0.4],
 ]);
 
 // ---------------------------------------------------------------------------
@@ -278,6 +291,7 @@ function similarite(a: string, b: string): number {
 
 interface EntreeIndexee {
   entree: EntreeFaq;
+  phrases: string[][]; // titre et chaque formulation cliente, en mots-clés (départage des ex æquo)
   champs: { mots: string[]; poids: number }[];
 }
 
@@ -288,10 +302,12 @@ export class IndexFaq {
   constructor(entrees: EntreeFaq[]) {
     this.entrees = entrees.map((e) => ({
       entree: e,
+      phrases: [e.question, ...e.formulations.split("/")].map((p) => [...new Set(motsCles(p))]).filter((p) => p.length > 0),
       champs: [
         { mots: motsCles(e.question + " " + e.formulations), poids: 1 },
         { mots: motsCles(e.section), poids: 0.6 },
-        { mots: motsCles(e.reponse), poids: 0.35 },
+        // Sans les mentions internes (« *(Source : …)* ») qui ne sont pas du contenu.
+        { mots: motsCles(e.reponse.split("\n").filter((l) => !l.trim().startsWith("*(")).join("\n")), poids: 0.35 },
       ],
     }));
     // Un mot présent dans peu de questions est plus discriminant.
@@ -344,10 +360,83 @@ export class IndexFaq {
         total += poids * s;
         poidsTotal += poids;
       }
-      return { entree: e.entree, score: poidsTotal ? total / poidsTotal : 0 };
+      // Part du titre ou d'une formulation couverte par le message : à score égal,
+      // « je n'ai pas reçu mon colis » préfère « Je n'ai pas reçu mon colis »
+      // à « Je n'ai reçu aucun cadeau dans ma commande ».
+      let precision = 0;
+      for (const phrase of e.phrases) {
+        const couverts = phrase.filter((q) => mots.some((m) => similarite(m, q) >= 0.8)).length;
+        precision = Math.max(precision, couverts / phrase.length);
+      }
+      return { entree: e.entree, score: poidsTotal ? total / poidsTotal : 0, precision };
     });
 
-    return resultats.sort((a, b) => b.score - a.score).slice(0, limite);
+    return resultats
+      .sort((a, b) => (Math.abs(b.score - a.score) < 0.01 ? b.precision - a.precision : b.score - a.score))
+      .slice(0, limite)
+      .map(({ entree, score }) => ({ entree, score }));
+  }
+
+  /**
+   * Recherche par mot-clé : toutes les questions dont la question, les formulations
+   * OU la réponse contiennent chacun des mots tapés (fautes légères tolérées).
+   * Triées par pertinence.
+   */
+  parMotCle(texte: string): Resultat[] {
+    const mots = [...new Set(motsCles(texte))];
+    if (mots.length === 0) return [];
+    // Mots exacts d'abord ; les synonymes seulement si rien n'est trouvé.
+    const avec = (synonymes: boolean) =>
+      new Set(
+        this.entrees
+          .filter((e) => mots.every((mot) => this.contient(e, mot, 0.75, false, synonymes)))
+          .map((e) => e.entree),
+      );
+    let trouvees = avec(false);
+    if (trouvees.size === 0) trouvees = avec(true);
+    if (trouvees.size === 0) return [];
+    return this.chercher(texte, this.entrees.length).filter((r) => trouvees.has(r.entree));
+  }
+
+  /**
+   * Le mot (ou un de ses synonymes, ou un mot de la même famille :
+   * facture / facturation, payer / paiement) apparaît-il dans la question,
+   * les formulations ou la réponse ?
+   */
+  private contient(e: EntreeIndexee, mot: string, seuil: number, questionSeule = false, synonymes = true): boolean {
+    const variantes = synonymes ? [mot, ...(SYNONYMES.get(mot) ?? [])] : [mot];
+    // questionSeule : question et formulations uniquement (ni la section, ni la réponse).
+    const champs = questionSeule ? e.champs.slice(0, 1) : e.champs;
+    return champs.some((c) => c.mots.some((m) => variantes.some((v) => similarite(v, m) >= seuil)));
+  }
+
+  /**
+   * Mots « majeurs » d'une phrase : les sujets qui reviennent dans plusieurs
+   * questions de la FAQ (facture, paiement, chronopost, ponceuse, base solid…).
+   * Pour chacun, les questions qui en parlent, de la plus pertinente à la moins pertinente.
+   */
+  motsMajeurs(texte: string): { mot: string; resultats: Resultat[] }[] {
+    const tokens = normaliser(texte).split(" ").filter(Boolean);
+    const classement = this.chercher(texte, this.entrees.length);
+    const sortie: { mot: string; resultats: Resultat[] }[] = [];
+    for (const cle of new Set(motsCles(texte))) {
+      if (POIDS_FAIBLE.has(cle) || PAS_DES_SUJETS.has(cle)) continue;
+      // Le mot dans les questions ; sinon dans les réponses (noms de produits : « kwik ») ;
+      // ses synonymes seulement en dernier recours.
+      const chercherAvec = (questionSeule: boolean, synonymes: boolean) =>
+        new Set(
+          this.entrees.filter((e) => this.contient(e, cle, 0.85, questionSeule, synonymes)).map((e) => e.entree),
+        );
+      let trouvees = chercherAvec(true, false);
+      if (trouvees.size < 2) trouvees = chercherAvec(false, false);
+      if (trouvees.size < 2) trouvees = chercherAvec(true, true);
+      // Un sujet : présent dans au moins 2 questions, sans être un mot passe-partout.
+      if (trouvees.size < 2 || trouvees.size > this.entrees.length / 3) continue;
+      const original = tokens.find((t) => racine(t) === cle) ?? cle;
+      sortie.push({ mot: original, resultats: classement.filter((r) => trouvees.has(r.entree)) });
+    }
+    // Le sujet le plus précis (le moins de questions) d'abord.
+    return sortie.sort((a, b) => a.resultats.length - b.resultats.length);
   }
 
   /**

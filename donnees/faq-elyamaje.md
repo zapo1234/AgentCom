@@ -50,7 +50,8 @@
 **Formulations clients :** je peux les acheter ? / où acheter vos produits / comment commander / acheter en ligne / vous vendez aux particuliers ? / je suis pas pro je peux acheter / on peut acheter en boutique ? / commander sur le site / comment passer commande
 **Réponse :** Oui, vous pouvez acheter nos produits :
 - **en ligne** sur **elyamaje.com**, livrés chez vous ou en point relais ;
-- **dans notre boutique** au **16 Boulevard Gueidon, 13013 Marseille**, du lundi au vendredi de 9h00 à 17h30.
+- **dans notre boutique** au **16 Boulevard Gueidon, 13013 Marseille**, du lundi au vendredi de 9h00 à 17h30 ;
+- chez nos **revendeurs agréés** en France et en Suisse (demandez-moi le point de vente le plus proche de votre ville).
 Nos produits sont accessibles à toutes, à une exception près : les produits marqués « pouvant contenir du HEMA » sont **réservés à un usage professionnel**.
 
 ### Q : Je cherche un produit précis / une couleur précise
@@ -68,15 +69,19 @@ Nos produits sont accessibles à toutes, à une exception près : les produits m
 **⚠ Règle agent :** ne jamais donner d'avis médical ; en cas de réaction allergique, conseiller d'arrêter l'utilisation et de consulter un professionnel de santé, puis transmettre au SAV.
 
 ### Q : Proposez-vous des tarifs professionnels ?
-**Formulations clients :** je suis prothésiste j'ai une remise ? / prix pro / compte pro / vente en gros
-**Réponse :** [À COMPLÉTER : tarifs pro, revendeurs, conditions]
+**Formulations clients :** je suis prothésiste j'ai une remise ? / prix pro / compte pro / vente en gros / tarif professionnel / remise pro
+**Réponse :** Nous proposons deux programmes réservés aux professionnels :
+- **Programme Collab** (formatrices avec centre de formation ou institut) : **-20 % sur tous les produits**, 50 % de remise sur une commande d'implantation dès 4 000 € TTC, -10 % pour vos élèves et des commissions.
+- **Revendeur** (magasins de cosmétiques) : **jusqu'à 35 % de remise** selon le volume de vente.
+Demandez-moi « Comment devenir collaboratrice ? » ou « Comment devenir revendeur ? » pour connaître les conditions.
+[À COMPLÉTER : existe-t-il une remise pour les prothésistes indépendantes hors de ces programmes ?]
 
 ---
 
 ## 3. Commande et paiement
 
 ### Q : Quels sont les moyens de paiement ?
-**Formulations clients :** vous prenez paypal ? / virement / apple pay / american express / amex / bancontact / carte bleue / comment payer / mode de paiement
+**Formulations clients :** vous prenez paypal ? / virement / apple pay / american express / amex / bancontact / carte bleue / comment payer / mode de paiement / comment se passe le paiement / comment ça marche pour payer / paiement chez vous
 **Réponse :** Nous acceptons :
 - la **carte bancaire** (Visa, Mastercard…) et **American Express** ;
 - **Apple Pay** ;
@@ -140,8 +145,10 @@ La commande est traitée dès réception du paiement.
 **Réponse :** Votre commande est expédiée dans les plus brefs délais. Dès son départ, vous recevez un **e-mail de confirmation d'expédition** avec votre **numéro de suivi**. Pour les délais d'acheminement, voir « Quels sont les délais de livraison ? ».
 
 ### Q : Comment suivre ma commande ?
-**Formulations clients :** où est mon colis / numéro de suivi / tracking / suivre mon colis
-**Réponse :** Suivez votre colis depuis la page « Suivre ma commande » du site ou sur tracking.elyamaje.com, avec votre numéro de commande. Le lien de suivi est aussi envoyé par e-mail à l'expédition.
+**Formulations clients :** où est mon colis / numéro de suivi / tracking / suivre mon colis / ma commande est où / où en est ma commande / suivi de commande / suivre mon colis en ligne
+**Réponse :** Suivez votre commande en temps réel avec votre **numéro de commande** :
+[📦 Suivre ma commande](https://tracking.elyamaje.com)
+Le lien de suivi vous est aussi envoyé par e-mail dès l'expédition.
 
 ### Q : Je n'ai pas reçu le suivi de mon colis, que faire ?
 **Formulations clients :** pas reçu de mail de suivi / pas de numéro de suivi / aucun mail d'expédition / je n'ai rien reçu par mail / pas de tracking
@@ -149,6 +156,8 @@ La commande est traitée dès réception du paiement.
 - Vérifiez votre boîte mail, **y compris les spams / courriers indésirables**.
 - L'e-mail peut mettre un peu de temps à arriver, ou votre commande est peut-être **encore en préparation** : le suivi vous sera alors envoyé dès l'expédition.
 - Vérifiez que l'adresse e-mail indiquée lors de la commande est correcte.
+- Vous pouvez aussi suivre votre commande directement avec votre **numéro de commande** :
+[📦 Suivre ma commande](https://tracking.elyamaje.com)
 Si vous ne trouvez toujours rien, contactez notre service client avec votre numéro de commande.
 
 ---
@@ -169,9 +178,10 @@ Ces délais sont **indicatifs** et peuvent être allongés pour des raisons ind�
 **Formulations clients :** frais de port / livraison gratuite à partir de combien / c'est offert ? / prix de la livraison / tarif livraison / frais d'envoi / port gratuit
 **Réponse :** Les frais dépendent du **poids** du colis et du **service** choisi ; ils sont calculés au moment de la commande.
 - **Livraison offerte dès 100 € d'achat** en France métropolitaine (Colissimo).
-- **Chronopost** : les frais de port Chronopost restent dus [À VÉRIFIER : gratuité Chronopost dès 120 € ou jamais ?].
+- **Chronopost** : les frais de port Chronopost restent dus.
 - **Europe** : les frais varient selon le pays.
 Des frais supplémentaires peuvent s'appliquer aux colis volumineux.
+[À VÉRIFIER : gratuité Chronopost dès 120 € ou jamais ?]
 [À COMPLÉTER : grille des frais sous le seuil]
 
 ### Q : Livrez-vous en Outre-mer / à l'étranger ?
@@ -192,9 +202,11 @@ Sans ce code, le colis ne peut pas être remis.
 **Formulations clients :** j'étais absente / pas reçu le code chronopost / code erroné / mauvais code / le livreur est passé j'étais pas là / avis de passage / colis en point relais / récupérer mon colis chronopost
 **Réponse :** Dans ce cas, la livraison ne peut pas être effectuée : votre colis est déposé dans un **bureau de Poste**, un **Pickup Pass** ou un **Relais Pickup**. Vous pourrez l'y récupérer en présentant une **pièce d'identité**.
 
-### Q : Je n'ai pas reçu mon colis (il est indiqué « livré »), que faire ?
-**Formulations clients :** colis pas reçu / indiqué livré mais rien reçu / colis perdu / colis introuvable / jamais reçu ma commande / livré mais pas chez moi / colis volé
-**Réponse :**
+### Q : Je n'ai pas reçu mon colis, que faire ?
+**Formulations clients :** colis pas reçu / pas reçu ma commande / commande pas reçue / indiqué livré mais rien reçu / colis perdu / colis introuvable / jamais reçu ma commande / livré mais pas chez moi / colis volé
+**Réponse :** Commencez par vérifier où en est votre colis :
+[📦 Suivre ma commande](https://tracking.elyamaje.com)
+Si le colis est indiqué « livré » :
 1. Vérifiez l'**adresse de livraison** indiquée dans votre commande.
 2. Demandez à vos **voisins** et regardez autour de chez vous (porte d'entrée, garage, boîte aux lettres…).
 3. Si vous avez des **caméras**, vérifiez si la livraison a eu lieu.
@@ -301,46 +313,80 @@ Les **autres produits** ne sont repris que si leur **emballage d'origine est int
 
 ## 7. Programme de fidélité
 
-> Source : table `fem_faqs` du site fidélité (questions rédigées en 2023) — [À VÉRIFIER : règles toujours en vigueur ?]
+> Source : page « Programme Fidélité » d'elyamaje.com/programme-fidelite (publiée le 3 novembre 2025) et table `fem_faqs` du site fidélité.
 
 ### Q : Avez-vous un programme de fidélité ?
-**Formulations clients :** points fidélité / carte fidélité / réduction clientes fidèles / vous avez une carte de fidélité ? / c'est quoi les points EM / avantages clientes fidèles
-**Réponse :** Oui ! Chaque achat sur le site ou en boutique Elyamaje vous fait gagner des **points Fidélité (EM)** : **1 € dépensé = 1 point**. Vous les convertissez ensuite en **bons d'achat ou réductions**. Vous cumulez aussi des **points Statut**, qui vous font évoluer entre 4 statuts (Bronze, Silver, Gold, Platinium) pour gagner des cadeaux et plus de points.
+**Formulations clients :** points fidélité / carte fidélité / réduction clientes fidèles / vous avez une carte de fidélité ? / c'est quoi les points EM / avantages clientes fidèles / comment marche la fidélité / programme fidélité EM
+**Réponse :** Oui ! Dès votre première commande, vous pouvez adhérer gratuitement au **programme fidélité Elyamaje** :
+1. **Adhérez** en passant commande sur elyamaje.com ou en boutique.
+2. **Cumulez des points** à chaque achat : **1 € dépensé = 1 point Fidélité (EM)**, et davantage selon votre statut.
+3. **Profitez des avantages** : bons d'achat, bons de réduction, produits offerts et offres exclusives.
+
+Votre espace fidélité : **fidelite.elyamaje.com**
 
 ### Q : Comment adhérer au programme de fidélité ?
-**Formulations clients :** comment s'inscrire à la fidélité / créer mon compte fidélité / je veux la carte / adhérer / c'est payant la fidélité ?
-**Réponse :** Il suffit de réaliser au moins un achat sur le site ou en boutique Elyamaje. Vous recevrez ensuite, **au plus tard 48h après votre achat**, un e-mail pour créer votre compte fidélité.
+**Formulations clients :** comment s'inscrire à la fidélité / créer mon compte fidélité / je veux la carte / adhérer / c'est payant la fidélité ? / activer mon compte fidélité / je n'ai pas reçu le mail fidélité
+**Réponse :** Il suffit de faire **un achat** sur le site ou en boutique Elyamaje. Vous recevez ensuite, **au plus tard 48h après votre achat**, un e-mail pour activer votre compte fidélité.
+
+Si vous ne l'avez pas activé lors de votre commande :
+1. Allez dans votre **espace personnel** sur elyamaje.com.
+2. Cliquez sur **« Mes points fidélité »**.
+3. Suivez les indications pour activer votre compte.
+
+### Q : Comment accéder à mon espace fidélité ?
+**Formulations clients :** espace fidélité / mon compte fidélité / se connecter à la fidélité / site fidélité / lien fidélité / voir mes points
+**Réponse :** Connectez-vous avec votre adresse e-mail et votre mot de passe : votre solde de points s'affiche sur la page d'accueil.
+[⭐ Mon espace fidélité](https://fidelite.elyamaje.com/login)
 
 ### Q : Comment obtient-on des points Fidélité (EM) ?
-**Formulations clients :** comment gagner des points / cumuler des points / combien de points par euro / mes points n'apparaissent pas / points pas crédités
-**Réponse :** Vous cumulez des points grâce à vos achats : **1 € dépensé = 1 point Fidélité (EM)**. Pensez à **vous connecter à votre espace lors de votre commande** pour que les points soient crédités. Ils apparaissent sur votre compte **24h à 48h après votre achat**.
+**Formulations clients :** comment gagner des points / cumuler des points / combien de points par euro / 1 euro combien de points / gagner plus de points
+**Réponse :** Vous cumulez des points grâce à vos achats : **1 € dépensé = 1 point Fidélité (EM)**. Votre statut augmente ce gain (jusqu'à **150 points pour 100 €** au statut Platinium). Pensez à **vous connecter à votre espace lors de votre commande** pour que les points soient crédités. Ils apparaissent sur votre compte **24h à 48h après votre achat**.
+
+### Q : Mes points fidélité n'apparaissent pas, que faire ?
+**Formulations clients :** mes points n'apparaissent pas / points pas crédités / je n'ai pas eu mes points / points manquants / il manque des points / mes points ne sont pas arrivés
+**Réponse :** Les points sont crédités **24h à 48h après votre achat**, à condition d'avoir été **connectée à votre espace lors de la commande**. Passé ce délai, ou si vous n'étiez pas connectée, contactez notre service client avec votre numéro de commande : nous vérifierons votre compte.
+**→ Transmission à un humain** si les points manquent après 48h.
 
 ### Q : Comment utiliser mes points Fidélité (EM) ?
-**Formulations clients :** utiliser mes points / dépenser mes points / convertir mes points / mon solde de points / combien j'ai de points / bon d'achat fidélité
-**Réponse :** Connectez-vous à votre espace fidélité avec votre adresse e-mail et votre mot de passe : votre solde de points s'affiche sur la page d'accueil. Dès que votre solde est suffisant, rendez-vous sur la page d'accueil ou dans la section **« Offre fidélité »** et choisissez l'offre qui vous plaît pour convertir vos points en avantage.
+**Formulations clients :** utiliser mes points / dépenser mes points / convertir mes points / mon solde de points / combien j'ai de points / bon d'achat fidélité / code fidélité / où mettre mon code fidélité
+**Réponse :**
+1. Connectez-vous à votre espace fidélité (**fidelite.elyamaje.com**).
+2. Dès que votre solde est suffisant, choisissez l'offre qui vous plaît, sur la page d'accueil ou dans la section **« Offre fidélité »**.
+3. Un **code** est généré **sous 15 minutes** : vous pouvez le copier, ou le recevoir par e-mail.
+4. Saisissez ce code **au moment du paiement** de votre commande en ligne.
+
+### Q : Que peut-on obtenir avec ses points fidélité ?
+**Formulations clients :** que gagner avec mes points / récompenses fidélité / cadeaux fidélité / produits offerts avec les points / bon de réduction fidélité / avantages des points
+**Réponse :** Vos points Fidélité (EM) s'échangent contre :
+- des **bons d'achat** : une réduction immédiate en **euros** sur votre prochaine commande ;
+- des **bons de réduction** : un **pourcentage** de remise sur vos achats ;
+- des **produits offerts** : des cadeaux exclusifs.
+
+### Q : Les codes fidélité sont-ils cumulables ?
+**Formulations clients :** cumuler deux codes / plusieurs codes promo / code fidélité et code promo ensemble / cumulable / utiliser deux bons
+**Réponse :** Les **codes promo ne sont pas cumulables** entre eux : un seul code par commande. En revanche, les **cadeaux sont cumulables**.
 
 ### Q : Quelle est la durée de validité de mes points Fidélité (EM) ?
-**Formulations clients :** mes points expirent quand / les points sont valables combien de temps / j'ai perdu mes points / date d'expiration des points
-**Réponse :** Vos points Fidélité (EM) sont valables **1 an** après leur obtention. Pensez à les convertir en bon d'achat ou en réduction avant cette date : sinon, ils sont perdus.
+**Formulations clients :** mes points expirent quand / les points sont valables combien de temps / j'ai perdu mes points / date d'expiration des points / points périmés
+**Réponse :** Vos points Fidélité (EM) sont valables **1 an**. Pensez à les convertir en bon d'achat, réduction ou cadeau avant cette date : sinon, ils sont perdus.
 
 ### Q : Peut-on échanger les points Fidélité (EM) contre des euros ?
 **Formulations clients :** transformer mes points en argent / rembourser mes points / mes points valent combien en euros / retirer mes points
-**Réponse :** Non, les points Fidélité (EM) n'ont pas de valeur monétaire. Ils se transforment uniquement en **bons d'achat ou réductions**, utilisables sur notre site internet ou en boutique Elyamaje.
+**Réponse :** Non, les points Fidélité (EM) n'ont pas de valeur monétaire. Ils se transforment uniquement en **bons d'achat, bons de réduction ou cadeaux**, utilisables sur notre site internet ou en boutique Elyamaje.
 
 ### Q : Quelle est la différence entre les points Statut et les points Fidélité (EM) ?
 **Formulations clients :** points statut c'est quoi / deux sortes de points / différence entre les points / à quoi servent les points statut
 **Réponse :** Chaque achat vous fait cumuler deux types de points :
-- **Points Fidélité (EM)** : valables 1 an, à échanger contre des bons d'achat ou des réductions.
-- **Points Statut** : valables 2 ans, ils vous font évoluer entre les 4 statuts du programme, pour gagner des cadeaux et plus de points Fidélité à chaque achat.
+- **Points Fidélité (EM)** : valables **1 an**, à échanger contre des bons d'achat, des réductions ou des cadeaux.
+- **Points Statut** : valables **2 ans**, ils déterminent votre **niveau** dans le programme, et donc vos points bonus et vos cadeaux.
 
-### Q : Quels sont les avantages des statuts ?
-**Formulations clients :** statut bronze silver gold platinium / avantages statut / passer gold / c'est quoi mon statut / cadeaux fidélité
-**Réponse :** Les statuts vous donnent droit à des **cadeaux** et augmentent les points Fidélité (EM) gagnés à chaque achat :
-- **Bronze** : 100 € d'achat = 100 points
-- **Silver** : 100 € d'achat = 110 points
-- **Gold** : 100 € d'achat = 130 points
-- **Platinium** : 100 € d'achat = 150 points
-[À COMPLÉTER : nombre de points Statut nécessaires pour chaque statut, et cadeaux associés]
+### Q : Quels sont les statuts et leurs avantages ?
+**Formulations clients :** statut bronze silver gold platinium / avantages statut / passer gold / c'est quoi mon statut / combien de points pour être silver / combien de points pour passer gold / paliers fidélité / niveaux fidélité / multiplicateur de points / cadeau silver / cadeau gold / cadeau platinium
+**Réponse :** Plus vous cumulez de points Statut, plus vous gagnez de points à chaque achat :
+- **Bronze** (dès l'adhésion) : 100 € = **100 points**, offres exclusives et accès à toutes les offres fidélité.
+- **Silver** (dès **350 points**) : 100 € = **110 points** (x 1,1), **1 cadeau Silver offert**, plus les avantages Bronze.
+- **Gold** (dès **1 000 points**) : 100 € = **130 points** (x 1,3), **1 cadeau Gold offert**, plus les avantages Silver.
+- **Platinium** (dès **2 500 points**) : 100 € = **150 points** (x 1,5), **1 cadeau Platinium offert**, plus les avantages Gold.
 
 ### Q : Comment mon statut est-il calculé ?
 **Formulations clients :** comment passer au statut supérieur / calcul du statut / pourquoi je suis bronze / mon statut a baissé / combien de points pour monter
@@ -349,6 +395,11 @@ Les **autres produits** ne sont repris que si leur **emballage d'origine est int
 - ceux gagnés **entre 12 et 24 mois** comptent à **50 %**.
 
 Exemple : 2 500 points gagnés cette année et 3 000 points l'année précédente donnent 2 500 + (3 000 ÷ 2) = **4 000 points Statut**.
+
+### Q : J'ai un problème avec mon compte fidélité
+**Formulations clients :** problème compte fidélité / bug fidélité / je n'arrive pas à me connecter à la fidélité / mot de passe fidélité / code fidélité ne marche pas / aide fidélité
+**Réponse :** Notre service client vous aide pour toute question sur votre compte fidélité. Indiquez-nous votre adresse e-mail et, si besoin, votre numéro de commande.
+**→ Transmission à un humain.**
 
 ---
 
@@ -577,7 +628,132 @@ Astuce : sa texture est proche de la pâte à modeler, il peut donc aussi être 
 
 ---
 
-## 13. Règles de comportement de l'agent
+## 13. Points de vente
+
+> Source : page « Nos points de vente » d'elyamaje.com/centre-daide-nos-points-de-vente
+
+### Q : Où trouver vos produits en magasin ? Avez-vous des points de vente ?
+**Formulations clients :** points de vente / revendeurs / revendeur agréé / magasin près de chez moi / où acheter en magasin / vous êtes vendus où / boutique près de chez moi / liste des revendeurs / dépositaire / vous avez des magasins en France
+**Réponse :** Vous trouvez nos produits :
+- dans **notre boutique Elyamaje** : **16 Boulevard Gueidon, 13013 Marseille**, ouverte du lundi au vendredi de 9h00 à 17h30 ;
+- chez nos **revendeurs agréés**, partout en France et en Suisse : Marseille et sa région, Nice, La Seyne-sur-Mer, Carpentras, Mauguio, Léognan, l'Île-de-France, Rennes, Reims, Strasbourg, la Normandie, l'Auvergne, la Loire…
+
+Dites-moi **votre ville ou votre département**, et je vous indique le point de vente le plus proche. Vous pouvez aussi commander en ligne sur **elyamaje.com**.
+
+### Q : Points de vente à Marseille et dans les Bouches-du-Rhône
+**Formulations clients :** revendeur marseille / acheter à marseille / magasin marseille / point de vente 13 / bouches du rhône / revendeur vitrolles / plan de cuques / carnoux / aubagne / aix en provence / près de marseille
+**Réponse :**
+- **Boutique Elyamaje** : 16 Boulevard Gueidon, 13013 Marseille (lundi–vendredi, 9h00–17h30)
+- **Esthétique & Recherche** : 3 Allée des Maraîchers, 13013 Marseille
+- **Sym Hair** : 24 Avenue Maréchal Foch, 13004 Marseille
+- **Sym Hair** : 34 Chemin du Ruisseau Mirabeau, 13016 Marseille
+- **La Boutique du Cheveu** : 43 Avenue de la Libération, 13380 Plan-de-Cuques
+- **Liss Cosmétiques** : 5 Place de la Victoire, 13127 Vitrolles
+- **38 Avenue** : 38 avenue de Cassis, 13470 Carnoux-en-Provence
+
+### Q : Points de vente dans le Sud (Var, Alpes-Maritimes, Vaucluse, Hérault, Gironde)
+**Formulations clients :** revendeur nice / acheter à nice / acheter à bordeaux / acheter à montpellier / acheter à toulon / revendeur toulon / la seyne sur mer / var / alpes maritimes / carpentras / avignon / vaucluse / montpellier / mauguio / hérault / bordeaux / léognan / gironde / sud de la france
+**Réponse :**
+- **Nina Gauthier** : 334 rue du Luxembourg, 83500 La Seyne-sur-Mer (Var)
+- **LS Académie** : 11 rue de l'Hôtel des Postes, 06000 Nice (Alpes-Maritimes)
+- **Luma Pro** : 17 rue du Château Durbesson, 84200 Carpentras (Vaucluse)
+- **Color Vintage** : 165 rue Roland Garros, 34130 Mauguio, près de Montpellier (Hérault)
+- **Sonja la Serbe** : 1 avenue de Mont-de-Marsan, 33850 Léognan, près de Bordeaux (Gironde)
+
+### Q : Points de vente à Paris et en Île-de-France
+**Formulations clients :** revendeur paris / acheter à paris / magasin paris / île de france / région parisienne / le raincy / seine saint denis / 93 / méry sur oise / val d'oise / 95 / draveil / essonne / 91
+**Réponse :**
+- **Zoric'Art** : 14 avenue de la Résistance, 93340 Le Raincy (Seine-Saint-Denis)
+- **Blue Garden** : 35 avenue Marcel Perrin, 95540 Méry-sur-Oise (Val-d'Oise)
+- **Chyrel Nails** : 29 ter rue de l'Industrie, 91210 Draveil (Essonne)
+
+### Q : Points de vente dans les autres régions (Bretagne, Grand Est, Normandie, Auvergne, Loire…)
+**Formulations clients :** revendeur rennes / acheter à rennes / acheter à reims / acheter à nantes / acheter à strasbourg / acheter à caen / bretagne / revendeur reims / marne / strasbourg / mundolsheim / alsace / grand est / caen / giberville / normandie / clermont ferrand / auvergne / puy de dôme / nantes / nort sur erdre / loire atlantique / saint étienne / andrézieux / loire
+**Réponse :**
+- **L'Effet Papill'Ongle** : 26 rue Montaigne, 35200 Rennes (Ille-et-Vilaine)
+- **Julie Nails** : 1 bis boulevard de Strasbourg, 44390 Nort-sur-Erdre, près de Nantes (Loire-Atlantique)
+- **Pretty Nails** : 1 rue Thomas Edison, 67450 Mundolsheim, près de Strasbourg (Bas-Rhin)
+- **Ongle Beauté 51** : 98 avenue Georges Clemenceau, Reims (Marne)
+- **Académie et Beauté** : avenue des Anglais, 14730 Giberville, près de Caen (Calvados)
+- **Nail Art Lucie** : 41 impasse des Gouttes, Les Barnoux, 63160 Égliseneuve-près-Billom, près de Clermont-Ferrand (Puy-de-Dôme)
+- **C Studio** : 4 avenue Saint-Exupéry, 42160 Andrézieux-Bouthéon, près de Saint-Étienne (Loire)
+*(À VÉRIFIER : Ongle Beauté figure deux fois sur le site, avec les codes postaux 51000 et 51100)*
+
+### Q : Avez-vous des points de vente à l'étranger (Suisse, Belgique) ?
+**Formulations clients :** revendeur suisse / magasin en suisse / monthey / valais / revendeur belgique / point de vente à l'étranger / vous êtes vendus en europe
+**Réponse :** Oui, en **Suisse** : **Sevie Nails Institut**, Avenue de France 18A, 1870 Monthey (Valais).
+Pour les autres pays, vous pouvez commander sur **elyamaje.com** : nous livrons dans de nombreux pays européens.
+
+### Q : Il n'y a pas de point de vente près de chez moi, comment faire ?
+**Formulations clients :** pas de revendeur dans ma ville / pas de magasin près de chez moi / aucun point de vente dans ma région / je suis loin de marseille / ma ville n'est pas dans la liste
+**Réponse :** Pas de souci : vous pouvez commander **en ligne sur elyamaje.com**, avec livraison à domicile ou en point relais (livraison offerte en France métropolitaine dès 100 € d'achat).
+Vous êtes un professionnel et souhaitez vendre nos produits dans votre ville ? Découvrez comment **devenir revendeur Elyamaje**.
+
+---
+
+## 14. Devenir collaboratrice ou revendeur
+
+> Sources : pages « Devenir partenaire collaboratrice » (elyamaje.com/centre-daide-devenir-collaboratrice) et « Devenir revendeur » (elyamaje.com/devenir-revendeur)
+
+### Q : Comment devenir collaboratrice Elyamaje (programme Collab) ?
+**Formulations clients :** devenir collaboratrice / programme collab / partenariat elyamaje / devenir partenaire / je suis formatrice je veux collaborer / collaboration avec la marque / devenir formatrice partenaire / statut collab / conditions collab
+**Réponse :** Le **programme Collab** est un statut privilégié réservé aux formatrices. Pour le rejoindre, il faut remplir **trois conditions** :
+1. Être **formatrice**, avec des groupes de **4 à 6 élèves**.
+2. Disposer d'un **centre de formation** et/ou d'un **institut de beauté**.
+3. **Ne pas être ambassadrice d'une autre marque** (les collaborations ponctuelles restent possibles).
+
+Pour candidater, contactez notre équipe en précisant votre activité.
+**→ Transmission à un humain** pour toute candidature.
+
+### Q : Quels sont les avantages du programme Collab ?
+**Formulations clients :** avantages collaboratrice / remise collaboratrice / réduction formatrice / code promo pour mes élèves / commission collab / ce que je gagne en collab / 50 % de remise / 20 % de remise
+**Réponse :** En tant que collaboratrice Elyamaje, vous bénéficiez de :
+- **50 % de remise sur la gamme**, en une seule fois, pour un achat **dès 4 000 € TTC** (valable 4 mois après la signature du contrat, hors matériel électrique) ;
+- **-20 % sur l'ensemble des produits** ;
+- un **code promo de -10 % pour vos élèves** ;
+- des **commissions** sur le chiffre d'affaires généré par vos codes ;
+- des **invitations aux événements** Elyamaje ;
+- un **soutien administratif**.
+
+### Q : Je suis ambassadrice d'une autre marque, puis-je devenir collaboratrice ?
+**Formulations clients :** je travaille avec une autre marque / ambassadrice d'une autre marque / exclusivité collab / je suis déjà partenaire d'une marque / collaboration ponctuelle
+**Réponse :** Le programme Collab n'est **pas compatible** avec un statut d'ambassadrice d'une autre marque. En revanche, les **collaborations ponctuelles** avec d'autres marques restent possibles.
+
+### Q : Comment devenir revendeur Elyamaje ?
+**Formulations clients :** devenir revendeur / revendre vos produits / distribuer elyamaje / vendre elyamaje dans mon magasin / ouvrir un point de vente / devenir distributeur / devenir dépositaire / conditions revendeur / partenariat magasin / je veux vendre vos produits
+**Réponse :** Pour devenir revendeur Elyamaje, il faut :
+1. Être **revendeur de produits cosmétiques**.
+2. Disposer d'un **espace de vente d'au moins 9 m²** pour l'implantation de la marque.
+3. Avoir du **personnel dédié à la vente**.
+4. S'engager à **posséder toute la gamme** : la première commande d'implantation est d'environ **18 000 € HT**.
+5. S'engager à **commander toutes les nouveautés** et à passer des **commandes régulières**.
+
+Pour candidater, contactez notre équipe en présentant votre point de vente.
+**→ Transmission à un humain** pour toute candidature.
+
+### Q : Quels sont les avantages pour les revendeurs ?
+**Formulations clients :** avantages revendeur / remise revendeur / marge revendeur / prix revendeur / combien de remise pour un revendeur / 35 % de remise
+**Réponse :** En tant que revendeur Elyamaje, vous bénéficiez de :
+- **jusqu'à 35 % de remise** sur les produits, selon votre volume de vente ;
+- une gamme de **plus de 1 000 produits**, en développement constant ;
+- l'**exclusivité d'achat sur les nouveautés** ;
+- la **visibilité** de la marque : 160 000 abonnés sur les réseaux sociaux et 200 000 visites par mois sur le site ;
+- l'**expédition de vos commandes sous 48 à 72h ouvrées**, avec livraison dans 13 pays européens ;
+- une **équipe dédiée**, disponible du lundi au vendredi de 10h à 19h.
+
+### Q : Quel est le montant de la première commande pour devenir revendeur ?
+**Formulations clients :** commande minimum revendeur / budget pour devenir revendeur / combien faut-il investir / première commande revendeur / montant implantation / minimum de commande pro
+**Réponse :** La **première commande d'implantation** est d'environ **18 000 € HT** : elle correspond à toute la gamme Elyamaje. Vous vous engagez ensuite à commander les nouveautés et à passer des commandes régulières.
+
+### Q : Quelle est la différence entre collaboratrice et revendeur ?
+**Formulations clients :** collab ou revendeur / différence collaboratrice revendeur / quel partenariat choisir / je suis formatrice ou revendeur / quel statut pour moi
+**Réponse :**
+- **Collaboratrice (programme Collab)** : pour les **formatrices** ayant un centre de formation ou un institut. Vous utilisez et recommandez nos produits à vos élèves, avec des remises et des commissions sur vos codes.
+- **Revendeur** : pour les **magasins de cosmétiques**, avec un espace de vente d'au moins 9 m². Vous vendez toute la gamme Elyamaje dans votre boutique, avec jusqu'à 35 % de remise.
+
+---
+
+## 15. Règles de comportement de l'agent
 
 - **Ton :** chaleureux, professionnel ; **vouvoiement** par défaut [À VÉRIFIER : préférence tutoiement ?]
 - **Ne jamais inventer** un prix, un délai, une disponibilité ou une date de formation.

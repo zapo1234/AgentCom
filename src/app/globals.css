@@ -1,35 +1,37 @@
 :root {
-  --fond: #f7f1ee;
+  --fond: #f4f4f4;
   --carte: #ffffff;
-  --texte: #2d2226;
-  --texte-doux: #7d6b70;
-  --accent: #b76e79;
-  --accent-fonce: #9c5864;
-  --bulle-client: #b76e79;
+  --texte: #111111;
+  --texte-doux: #6b6b6b;
+  --accent: #111111;
+  --accent-fonce: #000000;
+  --sur-accent: #ffffff;
+  --bulle-client: #111111;
   --bulle-client-texte: #ffffff;
-  --bulle-agent: #f4e9e6;
-  --bordure: #eadcd8;
+  --bulle-agent: #f0f0f0;
+  --bordure: #e0e0e0;
   --succes: #3fae6a;
   --erreur-fond: #fdecec;
   --erreur-texte: #a3333d;
-  --ombre: 0 12px 40px rgba(77, 44, 52, 0.12);
+  --ombre: 0 12px 40px rgba(0, 0, 0, 0.1);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --fond: #1b1517;
-    --carte: #241c1f;
-    --texte: #f3e9eb;
-    --texte-doux: #b9a5aa;
-    --accent: #d38e99;
-    --accent-fonce: #e4a6b0;
-    --bulle-client: #b76e79;
-    --bulle-client-texte: #ffffff;
-    --bulle-agent: #33282c;
-    --bordure: #3c2f33;
+    --fond: #0d0d0d;
+    --carte: #161616;
+    --texte: #f2f2f2;
+    --texte-doux: #a0a0a0;
+    --accent: #f2f2f2;
+    --accent-fonce: #ffffff;
+    --sur-accent: #111111;
+    --bulle-client: #f2f2f2;
+    --bulle-client-texte: #111111;
+    --bulle-agent: #262626;
+    --bordure: #333333;
     --erreur-fond: #3d2024;
     --erreur-texte: #f2a5ad;
-    --ombre: 0 12px 40px rgba(0, 0, 0, 0.4);
+    --ombre: 0 12px 40px rgba(0, 0, 0, 0.5);
   }
 }
 
@@ -88,7 +90,7 @@ body {
   display: grid;
   place-items: center;
   background: var(--accent);
-  color: #fff;
+  color: var(--sur-accent);
   font-family: var(--police-titre), Georgia, serif;
   font-size: 22px;
   flex-shrink: 0;
@@ -242,7 +244,118 @@ body {
 
 .suggestion:hover {
   background: var(--accent);
-  color: #fff;
+  color: var(--sur-accent);
+}
+
+/* Questions proposées dans une réponse : un clic les envoie */
+.question-cliquable {
+  display: block;
+  width: 100%;
+  margin: 4px 0;
+  padding: 7px 12px;
+  border: 1px solid var(--bordure);
+  border-radius: 10px;
+  background: var(--carte);
+  color: var(--accent-fonce);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.question-cliquable::before {
+  content: "› ";
+  font-weight: 700;
+}
+
+.question-cliquable:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--sur-accent);
+}
+
+/* Lien vers un site Elyamaje (suivi de commande, espace fidélité) : s'ouvre dans un nouvel onglet */
+.bouton-lien {
+  display: inline-block;
+  margin: 6px 0;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--sur-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.bouton-lien:hover {
+  background: var(--accent-fonce);
+}
+
+/* Poste conseillère : messages de la conseillère et avis (« Sarah a rejoint la conversation ») */
+.bulle-conseillere {
+  border: 1px solid var(--accent);
+}
+
+.chat-avis {
+  align-self: center;
+  max-width: 90%;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--fond);
+  color: var(--texte-doux);
+  font-size: 13px;
+  text-align: center;
+}
+
+.bouton-conseillere {
+  color: var(--texte);
+  border-color: var(--texte);
+}
+
+/* Page Elyamaje ouverte par-dessus le chat */
+.chat {
+  position: relative;
+}
+
+.page-integree {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  background: var(--carte);
+  animation: apparition 0.2s ease-out;
+}
+
+.page-integree-barre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.bouton-retour {
+  border: none;
+  border-radius: 999px;
+  padding: 10px 18px;
+  background: var(--accent);
+  color: var(--sur-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.page-integree-onglet {
+  font-size: 13px;
+  color: var(--texte-doux);
+}
+
+.page-integree-cadre {
+  flex: 1;
+  width: 100%;
+  border: none;
+  background: #fff;
 }
 
 .chat-erreur {
@@ -288,7 +401,7 @@ body {
   border: none;
   border-radius: 50%;
   background: var(--accent);
-  color: #fff;
+  color: var(--sur-accent);
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -328,8 +441,321 @@ button:disabled {
     max-width: 90%;
   }
 
+  .chat-entete {
+    gap: 8px;
+    padding: 12px 14px;
+  }
+
   .bouton-secondaire {
     padding: 6px 10px;
     font-size: 12px;
+  }
+}
+
+/* ---------- Poste conseillère (/conseillere) ---------- */
+.poste-centre {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.poste-connexion {
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 28px;
+  background: var(--carte);
+  border: 1px solid var(--bordure);
+  border-radius: 16px;
+  box-shadow: var(--ombre);
+}
+
+.poste-connexion h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.poste-connexion p {
+  margin: 0;
+  color: var(--texte-doux);
+  font-size: 14px;
+}
+
+.poste-connexion label,
+.poste-prenom {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--texte-doux);
+}
+
+.poste input,
+.poste-connexion input,
+.poste-saisie textarea {
+  padding: 10px 12px;
+  border: 1px solid var(--bordure);
+  border-radius: 10px;
+  background: var(--fond);
+  color: var(--texte);
+  font: inherit;
+}
+
+.poste-bouton {
+  border: none;
+  border-radius: 999px;
+  padding: 10px 18px;
+  background: var(--accent);
+  color: var(--sur-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.poste-lien {
+  border: 1px solid var(--bordure);
+  border-radius: 999px;
+  padding: 8px 14px;
+  background: transparent;
+  color: var(--texte);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.poste-erreur {
+  color: var(--erreur-texte) !important;
+  background: var(--erreur-fond);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.poste {
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  grid-template-rows: auto 1fr;
+  background: var(--carte);
+}
+
+.poste-entete {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.poste-entete strong {
+  flex: 1;
+}
+
+.poste-prenom {
+  flex-direction: row;
+  align-items: center;
+}
+
+.poste-prenom input {
+  width: 130px;
+  padding: 6px 10px;
+}
+
+.poste-liste {
+  overflow-y: auto;
+  border-right: 1px solid var(--bordure);
+  padding: 8px;
+}
+
+.poste-liste h2 {
+  margin: 14px 8px 6px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--texte-doux);
+}
+
+.poste-vide {
+  margin: 4px 8px;
+  font-size: 13px;
+  color: var(--texte-doux);
+}
+
+.poste-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  margin: 2px 0;
+  padding: 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--texte);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.poste-item:hover {
+  background: var(--fond);
+}
+
+.poste-item.actif {
+  border-color: var(--accent);
+  background: var(--fond);
+}
+
+.poste-item.urgent .poste-item-haut {
+  font-weight: 700;
+}
+
+.poste-item-haut {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.poste-item-temps {
+  font-size: 12px;
+  color: var(--texte-doux);
+  white-space: nowrap;
+}
+
+.poste-item-apercu {
+  font-size: 13px;
+  color: var(--texte-doux);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.poste-badge {
+  display: inline-block;
+  min-width: 18px;
+  margin-right: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--sur-accent);
+  font-size: 11px;
+  text-align: center;
+}
+
+.poste-conversation {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.poste-invite {
+  margin: auto;
+}
+
+.poste-conv-entete {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--bordure);
+  font-weight: 600;
+}
+
+.poste-retour {
+  display: none;
+}
+
+.poste-fil {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.poste-msg {
+  max-width: 80%;
+  padding: 8px 12px;
+  border-radius: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+.poste-msg-qui {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.7;
+}
+
+.poste-msg.client {
+  align-self: flex-start;
+  background: var(--bulle-agent);
+}
+
+.poste-msg.assistante {
+  align-self: flex-end;
+  background: var(--fond);
+  color: var(--texte-doux);
+}
+
+.poste-msg.conseillere {
+  align-self: flex-end;
+  background: var(--accent);
+  color: var(--sur-accent);
+}
+
+.poste-msg.avis {
+  align-self: center;
+  font-size: 12px;
+  color: var(--texte-doux);
+}
+
+.poste-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 16px 0;
+}
+
+.poste-saisie {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  padding: 10px 16px 16px;
+}
+
+.poste-saisie textarea {
+  flex: 1;
+  resize: none;
+}
+
+@media (max-width: 760px) {
+  .poste {
+    grid-template-columns: 1fr;
+  }
+
+  .poste-avec-conversation .poste-liste {
+    display: none;
+  }
+
+  .poste:not(.poste-avec-conversation) .poste-conversation {
+    display: none;
+  }
+
+  .poste-retour {
+    display: inline-block;
+  }
+
+  .poste-entete {
+    flex-wrap: wrap;
+    gap: 8px;
   }
 }

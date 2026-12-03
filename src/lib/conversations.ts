@@ -51,7 +51,9 @@ export function versAffichage(historique: MessageApi[]): MessageAffiche[] {
     }
     if (!texte.trim()) continue;
     const dernier = sortie[sortie.length - 1];
-    if (dernier && dernier.role === m.role) dernier.texte += "\n\n" + texte;
+    // Les messages de la conseillère et les avis (« a rejoint la conversation ») restent des bulles séparées.
+    const special = (t: string) => t.startsWith("👩") || t.startsWith("🔔");
+    if (dernier && dernier.role === m.role && !special(texte) && !special(dernier.texte)) dernier.texte += "\n\n" + texte;
     else sortie.push({ role: m.role, texte });
   }
   return sortie;
