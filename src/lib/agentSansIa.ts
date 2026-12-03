@@ -292,9 +292,8 @@ export async function repondreSansIa(
       .flatMap((m) => m.resultats)
       .sort((a, b) => (nbSujets.get(b.entree)! - nbSujets.get(a.entree)!) || b.score - a.score)
       .filter((r) => !vues.has(r.entree) && vues.add(r.entree));
-    const sujets = majeurs.slice(0, 2).map((m) => `« ${m.mot} »`).join(" et ");
     return (
-      `Voici les questions liées à ${sujets} :\n` +
+      "Explorez ces pistes pour trouver votre réponse, merci :\n" +
       listeCliquable(toutes.slice(0, MAX_PROPOSITIONS)) +
       "\n\nCliquez sur la question qui vous intéresse, ou écrivez-la pour obtenir la réponse."
     );
