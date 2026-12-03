@@ -1,10 +1,13 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { faireRepondreAgent } from "@/lib/agent";
-import { estReponseEchec, repondreSansIa } from "@/lib/agentSansIa";
+import { PAS_COMPRIS, estReponseEchec, repondreSansIa } from "@/lib/agentSansIa";
 import {
   MESSAGE_ATTENTE,
   MESSAGE_HORS_HORAIRES,
+  MESSAGE_PROPOSITION_CONSEILLERE,
   TEXTE_BOUTON,
+  accepteConseillere,
+  insatisfaite,
   changerStatut,
   demandeConseillere,
   horairesOuverts,
@@ -77,13 +80,21 @@ export async function POST(req: Request) {
   if (etat.statut === "attente" || etat.statut === "conseillere") {
     return new Response("", { headers: entetesTexte(etat.statut) });
   }
-  if (demandeConseillere(message)) {
+  // « Je veux parler à quelqu'un », ou « oui » juste après « voulez-vous parler à une conseillère ? ».
+  const derniereReponse = versAffichage(historique).filter((m) => m.role === "assistant").at(-1)?.texte;
+  if (demandeConseillere(message) || accepteConseillere(message, derniereReponse)) {
     const texte = horairesOuverts() ? MESSAGE_ATTENTE : MESSAGE_HORS_HORAIRES;
     await changerStatut(conversationId, "attente");
     await enregistrerMessages(conversationId, [{ role: "assistant", content: [{ type: "text", text: texte }] }]);
     return new Response(texte, { headers: entetesTexte("attente") });
   }
   if (etat.statut === "close") await changerStatut(conversationId, "assistant");
+  // « Je ne trouve pas de solution à ma demande », « ça ne m'aide pas »… : on propose une conseillère.
+  if (insatisfaite(message)) {
+    const texte = MESSAGE_PROPOSITION_CONSEILLERE;
+    await enregistrerMessages(conversationId, [{ role: "assistant", content: [{ type: "text", text: texte }] }]);
+    return new Response(texte, { headers: entetesTexte("assistant") });
+  }
 
   const mode = modeAgent();
   const encodeur = new TextEncoder();
@@ -104,7 +115,8 @@ export async function POST(req: Request) {
         let texte = await repondreSansIa(message, conversationId, precedents);
         // Deux réponses ratées d'affilée : on propose une conseillère.
         const echecs = await noterReponse(conversationId, estReponseEchec(texte));
-        if (echecs >= 2 && !texte.includes(TEXTE_BOUTON)) {
+        // (Sauf si la réponse propose déjà la conseillère.)
+        if (echecs >= 2 && !texte.includes(TEXTE_BOUTON) && texte !== PAS_COMPRIS) {
           texte +=
             "\n\nJe ne parviens pas à vous répondre précisément. Voulez-vous échanger avec une conseillère ?\n▸ " +
             TEXTE_BOUTON;

@@ -6,7 +6,6 @@ const CONTACT =
   "Notre équipe est joignable au **04 91 84 77 50** (du lundi au vendredi, 9h–17h30) ou via le formulaire du centre d'aide sur elyamaje.com.";
 
 const SEUIL_SUR = 0.6; // au-dessus : on répond directement
-const SEUIL_PROPOSITION = 0.3; // entre les deux : on propose les sujets proches
 
 // L'index est reconstruit au plus une fois par minute (la FAQ change rarement).
 let index: IndexFaq | null = null;
@@ -301,29 +300,17 @@ export async function repondreSansIa(
     );
   }
 
-  const pistes = resultats.filter((r) => r.score >= SEUIL_PROPOSITION);
-  if (pistes.length > 0) {
-    return (
-      "Je ne suis pas certaine d'avoir bien compris. Votre question concerne-t-elle l'un de ces sujets ?\n" +
-      listeCliquable(pistes) +
-      "\n\nSinon, précisez-moi s'il s'agit d'un **produit**, d'une **commande**, d'une **livraison**, d'un **retour**… pour que je vous réponde au mieux."
-    );
-  }
-
-  // Phrase non comprise : on recadre avec les grands sujets.
-  return (
-    "Je n'ai pas trouvé de réponse précise à votre demande.\n\n" +
-    DEMANDE_DE_CADRAGE +
-    listeSujets() +
-    "\n\n" +
-    CONTACT
-  );
+  // Phrase non comprise ou hors des grands sujets : phrase simple, sans liste de questions.
+  return PAS_COMPRIS;
 }
+
+export const PAS_COMPRIS =
+  "Désolée, je n'ai pas compris. Veuillez nous contacter au **04 91 84 77 50**, ou voulez-vous parler à une conseillère ?";
 
 /** Réponse où l'assistante n'a pas trouvé (sert à proposer une conseillère après 2 échecs). */
 export function estReponseEchec(texte: string): boolean {
   return (
-    texte.startsWith("Je n'ai pas trouvé de réponse précise") ||
+    texte === PAS_COMPRIS ||
     texte.startsWith("D'accord, excusez-moi de ne pas avoir bien compris") ||
     texte.startsWith("Je ne suis pas certaine d'avoir bien compris")
   );

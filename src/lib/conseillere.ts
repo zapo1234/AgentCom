@@ -56,6 +56,35 @@ export function demandeConseillere(message: string): boolean {
   return DEMANDE.test(normaliser(message));
 }
 
+// « Je ne trouve pas de solution à ma demande », « ça ne m'aide pas », « toujours pas de réponse »…
+// (Pas « ça ne marche pas » : c'est souvent une vraie question sur un produit.)
+const INSATISFACTION =
+  /\b(je (ne )?(trouve|trouvais) (pas|aucune?|rien)|pas (trouve|eu) (de |la |ma |une )?(solution|reponse)|(pas|aucune|toujours pas|toujours aucune) (de )?(solution|reponse) a (ma|mon|mes) (demande|question|probleme|souci)|(ca|cela|vous|tu|votre reponse|ta reponse|vos reponses) (ne )?(m )?(aide|aidez|aident) pas|(ca|cela) (ne )?(m )?(aide|sert) (a )?rien|(ca|cela) (ne )?(resout|regle) (pas|rien)|toujours pas (de )?(solution|reponse)|je (ne )?comprends (pas|rien) (a )?(votre|ta|la|vos|tes) reponse|vous (ne )?(me )?(comprenez|repondez) pas|tu (ne )?(me )?(comprends|reponds) pas|je (suis|reste) bloquee?|personne (ne )?(me )?repond)\b/;
+
+/** La cliente dit que l'assistante ne l'aide pas : on lui propose une conseillère. */
+export function insatisfaite(message: string): boolean {
+  const n = normaliser(message);
+  // « Je ne trouve pas mon colis / la couleur » sont de vraies questions : on exige « solution » ou « réponse ».
+  if (/\bje (ne )?(trouve|trouvais) (pas|aucune?|rien)\b/.test(n) && !/\b(solution|reponse|aide)\b/.test(n)) {
+    return INSATISFACTION.test(n.replace(/\bje (ne )?(trouve|trouvais) (pas|aucune?|rien)\b/, ""));
+  }
+  return INSATISFACTION.test(n);
+}
+
+export const MESSAGE_PROPOSITION_CONSEILLERE =
+  "Je suis désolée de ne pas avoir pu vous aider. Voulez-vous parler à une conseillère ?\n▸ " + TEXTE_BOUTON;
+
+const ACCEPTE =
+  /^(oui|ouais|ouai|oue|yes|ok|okay|d accord|daccord|volontiers|je veux bien|avec plaisir|go|carrement|bien sur|svp|s il vous plait|s il te plait)\b/;
+
+/** La cliente répond « oui » à « voulez-vous parler à une conseillère ? ». */
+export function accepteConseillere(message: string, derniereReponse: string | undefined): boolean {
+  if (!derniereReponse || !/(parler|échanger) (à|avec) une conseillère \?/i.test(derniereReponse)) {
+    return false;
+  }
+  return ACCEPTE.test(normaliser(message));
+}
+
 /** Du lundi au vendredi, de 9h00 à 17h30 (heure de Paris). */
 export function horairesOuverts(date = new Date()): boolean {
   const parts = new Intl.DateTimeFormat("en-GB", {

@@ -232,7 +232,6 @@ export default function Chat() {
   }
 
   const attenteReponse = enCours && messages[messages.length - 1]?.texte === "";
-  const avecConseillere = statut === "attente" || statut === "conseillere";
 
   return (
     <section className="chat" aria-label="Discussion avec la conseillère Elyamaje">
@@ -249,16 +248,6 @@ export default function Chat() {
                 : "Assistant en ligne"}
           </p>
         </div>
-        {!avecConseillere && (
-          <button
-            type="button"
-            className="bouton-secondaire bouton-conseillere"
-            onClick={() => envoyer("Parler à une conseillère")}
-            disabled={enCours}
-          >
-            👩 Conseillère
-          </button>
-        )}
         <button type="button" className="bouton-secondaire" onClick={nouvelleConversation} disabled={enCours}>
           Nouvelle conversation
         </button>

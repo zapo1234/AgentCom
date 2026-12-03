@@ -234,7 +234,9 @@ const PAS_DES_SUJETS = new Set(
     "passe passer recu recevoir recoi avoir souci probleme question besoin savoir aide aider " +
     "mettre met prendre utiliser marche fonctionne normal bizarre envie cherche trouve trouver " +
     "nouveau nouvelle petit grand bon mauvai merci demande demander ongle " +
-    "info infos information informations renseignement renseignements detail details precision precisions photo lien etes sont situe situes trouve"
+    "info infos information informations renseignement renseignements detail details precision precisions photo lien etes sont situe situes trouve " +
+    // Verbes passe-partout (« donne-moi une tarte ») : jamais un sujet à eux seuls.
+    "donne donner donnez file filer veux vouloir voudrais voudrai faire fais fait peux pouvoir dire dis montre montrer"
   )
     .split(/\s+/)
     .map(racine),
