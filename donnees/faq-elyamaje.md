@@ -753,7 +753,104 @@ Pour candidater, contactez notre équipe en présentant votre point de vente.
 
 ---
 
-## 15. Règles de comportement de l'agent
+## 15. Application Elyamaje Play
+
+*(Source : play.elyamaje.com et sa FAQ officielle, relevées le 4 décembre 2026.)*
+
+### Q : Qu'est-ce que l'application Elyamaje Play ?
+**Formulations clients :** c'est quoi elyamaje play / c'est quoi l'appli elyamaje / vous avez une application ? / l'appli play / application de formation ongles / app elyamaje / elyamaje play c'est quoi / à quoi sert l'application
+**Réponse :** **Elyamaje Play** est la première application **gratuite** de **formations en onglerie** en France, conçue par nos formatrices expérimentées pour les prothésistes ongulaires.
+- **Plus de 60 tutos vidéo**, et **2 nouvelles vidéos exclusives chaque mercredi et vendredi**.
+- Des thèmes variés : popits, chablons, capsules, capsules américaines, comblages, théorie…
+- Une **communauté** de passionnées pour partager vos réalisations et progresser ensemble.
+- Un **système de récompenses** : jusqu'à **400 points par mois** à gagner en apprenant et en pratiquant, à échanger contre des cadeaux.
+
+Elle est disponible sur l'App Store, sur Google Play et sur **play.elyamaje.com**.
+
+### Q : À qui s'adresse l'application Elyamaje Play ?
+**Formulations clients :** l'appli c'est pour qui / je débute je peux utiliser elyamaje play / elyamaje play pour les débutantes / faut-il être pro pour l'application / l'application est pour les professionnels ?
+**Réponse :** Elyamaje Play s'adresse à **tous les prothésistes ongulaires** qui veulent se perfectionner, découvrir de nouvelles techniques et suivre les tendances : **débutants, expérimentés, en activité ou en cours de formation**.
+Chaque contenu propose des conseils pratiques et des astuces d'expert, accessibles à tout moment.
+
+### Q : L'application Elyamaje Play est-elle gratuite ?
+**Formulations clients :** elyamaje play c'est gratuit / combien coûte l'application / prix de l'appli / abonnement elyamaje play / tarif elyamaje play / faut-il payer pour l'application / l'appli est payante ? / c'est combien l'appli / il y a un abonnement à payer ?
+**Réponse :** L'application **Elyamaje Play est gratuite**, sans abonnement à payer ! L'inscription est **rapide et sans engagement** : il suffit de créer votre compte (par e-mail, Google ou Apple) pour accéder aux formations vidéo de nos expertes.
+
+### Q : Où télécharger l'application Elyamaje Play ?
+**Formulations clients :** télécharger elyamaje play / lien de l'application / où trouver l'appli / l'appli est sur android ? / elyamaje play iphone / installer l'application / app store / play store
+**Réponse :** L'application **Elyamaje Play** est disponible :
+- sur **iPhone** : dans l'**App Store**, en recherchant « Elyamaje Play » ;
+- sur **smartphone et tablette Android** : dans le **Google Play Store**, en recherchant « Elyamaje Play ».
+
+Lien direct de téléchargement : https://elyamaje.onelink.me/Wtkk/jcny4ex7
+Vous pouvez aussi l'utiliser depuis un navigateur sur **play.elyamaje.com**.
+
+### Q : Depuis quels appareils puis-je utiliser Elyamaje Play ?
+**Formulations clients :** elyamaje play sur ordinateur / l'appli marche sur tablette / ipad elyamaje play / je peux regarder sur mon pc / appareils compatibles application
+**Réponse :** Vous pouvez accéder à Elyamaje Play depuis :
+- un **smartphone** (iOS ou Android) ;
+- une **tablette** (Android) ;
+- un **ordinateur**, sur **play.elyamaje.com**.
+
+### Q : Pourquoi je ne trouve pas Elyamaje Play sur le store ?
+**Formulations clients :** je trouve pas l'application / l'appli n'est pas sur le store / elyamaje play introuvable / pas disponible dans mon pays / application indisponible belgique suisse
+**Réponse :** Pour le moment, l'application n'est disponible dans les stores **qu'en France**. Si vous êtes dans un autre pays, vous pouvez y accéder depuis votre navigateur sur **play.elyamaje.com**.
+
+### Q : Puis-je utiliser mon compte Elyamaje Play sur plusieurs appareils ?
+**Formulations clients :** plusieurs appareils elyamaje play / partager mon compte / téléphone et tablette en même temps / changer de téléphone application / nouveau téléphone elyamaje play / compte sur deux appareils
+**Réponse :** Oui, vous pouvez être connecté(e) **en même temps sur un téléphone et une tablette**. En revanche, le **visionnage des vidéos est limité à un seul appareil à la fois**.
+Vous pouvez **changer de téléphone ou de tablette jusqu'à 2 fois par an**. Au-delà, contactez le support Elyamaje Play pour tout changement supplémentaire.
+
+### Q : Les formations de l'application Elyamaje Play sont-elles certifiantes ?
+**Formulations clients :** elyamaje play diplôme / certificat application / les vidéos de l'appli sont certifiantes / attestation elyamaje play / formation appli reconnue
+**Réponse :** Non, les formations de l'application **ne sont pas certifiantes** : elles ne donnent pas lieu à un diplôme ni à une certification officielle. Elles ont pour objectif de vous transmettre un maximum de **savoir-faire et de techniques**, pratiques et théoriques.
+Pour une formation en présentiel, découvrez l'**Elyamaje Académie**.
+
+### Q : Les contenus d'Elyamaje Play sont-ils mis à jour ?
+**Formulations clients :** nouvelles vidéos elyamaje play / quand sortent les vidéos / l'appli est mise à jour / nouveaux tutos application / combien de vidéos sur elyamaje play
+**Réponse :** Oui : **deux nouvelles vidéos exclusives sortent chaque mercredi et vendredi**, en plus des plus de 60 tutos déjà disponibles. Notre équipe de formatrices développe en continu des techniques innovantes et adaptées aux besoins des prothésistes ongulaires.
+
+### Q : J'ai oublié mon mot de passe Elyamaje Play, que faire ?
+**Formulations clients :** mot de passe oublié application / réinitialiser mot de passe elyamaje play / je n'ai plus mon mot de passe appli / changer mot de passe play
+**Réponse :** Cliquez sur **« Mot de passe oublié ? »** sur la page de connexion de l'application, puis suivez les instructions reçues par e-mail pour le réinitialiser.
+
+### Q : Je me suis inscrit(e) sur Elyamaje Play, pourquoi je n'arrive pas à me connecter ?
+**Formulations clients :** je n'arrive pas à me connecter à l'application / connexion impossible elyamaje play / pas reçu le mail de validation / lien de confirmation expiré / mon compte play ne marche pas
+**Réponse :** Si vous vous êtes inscrit(e) avec votre e-mail, un **message de confirmation** vous a été envoyé : pensez à vérifier vos **spams**. Le lien de validation est valable **48 h**. S'il a expiré, saisissez à nouveau votre adresse sur la page d'inscription pour recevoir un nouveau lien.
+Attention : l'inscription via **Google**, via **Apple** et par **e-mail** sont trois méthodes distinctes. Vérifiez que vous n'avez pas créé plusieurs comptes avec des moyens différents.
+
+### Q : Comment gagner des points sur Elyamaje Play ?
+**Formulations clients :** points elyamaje play / gagner des points dans l'application / récompenses de l'appli / comment avoir des points sur play / points réalisations
+**Réponse :** Des points vous sont attribués lorsqu'une **réalisation est validée**, après avoir suivi **au moins 85 % de la formation**. À la fin de la formation, un formulaire vous propose d'envoyer une photo de votre réalisation. Si elle est validée, vous recevez un e-mail et une notification qui confirment vos points.
+Les **formations théoriques** attribuent leurs points automatiquement à la fin du visionnage. Vous pouvez gagner jusqu'à **400 points par mois**.
+
+### Q : Où poster mes réalisations sur Elyamaje Play ?
+**Formulations clients :** envoyer ma réalisation / poster une photo dans l'appli / partager mon travail elyamaje play / ajouter une réalisation / réalisation en attente
+**Réponse :** Vous pouvez envoyer une réalisation à tout moment :
+- **à la fin de la formation** : un formulaire s'affiche automatiquement pour ajouter une photo ;
+- **depuis le catalogue** : ouvrez la formation, cliquez sur « Réalisations », puis « Envoyer ma réalisation » ;
+- **depuis votre profil** : Profil > Réalisations, puis le bouton « + ».
+
+La réalisation apparaît dans votre profil avec le statut **« En attente »**. Après **validation par l'équipe Elyamaje**, les points sont crédités automatiquement et vous recevez une notification.
+
+### Q : Comment échanger mes points Elyamaje Play contre une récompense ?
+**Formulations clients :** utiliser mes points de l'appli / échanger points elyamaje play / cadeaux application / obtenir un cadeau play / récompense application
+**Réponse :** Dans l'application, cliquez sur **votre nombre de points** en haut de l'écran. Si votre solde est suffisant, choisissez la récompense puis cliquez sur **« Obtenir ce cadeau »** et confirmez. Le code correspondant vous est envoyé **dans l'application et par e-mail**. Si votre solde est insuffisant, un message vous l'indique.
+
+### Q : Pourquoi mes points Elyamaje Play ne sont-ils pas à jour ?
+**Formulations clients :** mes points n'ont pas bougé / points pas crédités application / total de points faux / il manque des points sur play / plafond de points
+**Réponse :**
+- Seules les **formations théoriques** donnent des points automatiquement à la fin du visionnage. Pour les autres, il faut **envoyer votre réalisation** et attendre sa **validation**.
+- Un **plafond mensuel** limite les points gagnés chaque mois (visible dans l'espace **Récompenses**). Il se réinitialise au début de chaque mois, et les plafonds non utilisés **s'accumulent** d'un mois à l'autre. Le total cumulé est visible dans votre profil.
+
+### Q : Comment contacter le support Elyamaje Play ?
+**Formulations clients :** support application / problème avec l'appli / contacter elyamaje play / bug application / aide elyamaje play / service client application
+**Réponse :** Pour une question sur l'application, contactez le **support Elyamaje Play** via ce formulaire : https://elyamaje.zendesk.com/hc/fr/requests/new?ticket_form_id=37207633116945
+Vous trouverez aussi la FAQ complète sur **play.elyamaje.com/faq**.
+
+---
+
+## 16. Règles de comportement de l'agent
 
 - **Ton :** chaleureux, professionnel ; **vouvoiement** par défaut [À VÉRIFIER : préférence tutoiement ?]
 - **Ne jamais inventer** un prix, un délai, une disponibilité ou une date de formation.

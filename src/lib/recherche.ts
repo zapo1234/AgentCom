@@ -40,6 +40,9 @@ export function normaliser(texte: string): string {
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
     .replace(/[^a-z0-9]+/g, " ")
+    // VSP = vernis semi-permanent : les deux écritures (et « semis », « vsps »…) deviennent « vsp »,
+    // dans les messages comme dans la FAQ.
+    .replace(/\b(vernis )?semis? permanents?\b|\bvsps\b/g, "vsp")
     .trim();
 }
 
@@ -63,6 +66,9 @@ export function motsCles(texte: string): string[] {
 // ---------------------------------------------------------------------------
 
 const SYNONYMES_BRUTS: Record<string, string[]> = {
+  // Application Elyamaje Play
+  appli: ["application", "play"],
+  app: ["application", "play"],
   // Livraison
   colis: ["livraison", "commande", "suivre"],
   recevoir: ["livraison", "delais"],

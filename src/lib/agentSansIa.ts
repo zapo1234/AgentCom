@@ -43,6 +43,7 @@ const SUJETS: Sujet[] = [
   { libelle: "Le programme de fidélité", sections: ["programme de fidelite"], mots: ["fidelite", "points", "statut"] },
   { libelle: "Conseils d'utilisation", sections: ["conseils"], mots: ["conseil", "pose", "decolle", "utilisation"] },
   { libelle: "Le matériel (lampe, ponceuse…)", sections: ["materiel"], mots: ["materiel", "lampe", "ponceuse", "embout"] },
+  { libelle: "L'application Elyamaje Play", sections: ["application elyamaje play"], mots: ["application", "appli", "play"] },
   { libelle: "Elyamaje (boutique, contact)", sections: ["a propos"], mots: ["boutique", "contact", "adresse", "telephone"] },
   { libelle: "Nos points de vente", sections: ["points de vente"], mots: ["revendeur", "magasin", "point"] },
   { libelle: "Devenir partenaire (collab, revendeur)", sections: ["devenir collaboratrice"], mots: ["partenaire", "collab", "collaboratrice", "revendre"] },
@@ -243,6 +244,16 @@ export async function repondreSansIa(
   );
   if (exacte) return preparerReponse(exacte.reponse);
 
+  // « C'est quoi un VSP ? » : on donne directement le sens, puis les questions sur le VSP.
+  const DEFINITION = /\b(c est quoi|c koi|quoi|qu est ce qu|que veut dire|ca veut dire|veut dire|signifie|definition)\b/g;
+  if (/\bvsp\b/.test(n) && DEFINITION.test(n) && motsCles(n.replace(DEFINITION, " ")).length <= 1) {
+    const surVsp = index.parMotCle("vsp").slice(0, MAX_PROPOSITIONS);
+    return (
+      "Le **VSP**, c'est le **vernis semi-permanent**." +
+      (surVsp.length > 0 ? "\n\nExplorez ces pistes pour trouver votre réponse, merci :\n" + listeCliquable(surVsp) : "")
+    );
+  }
+
   const resultats = index.chercherAvecContexte(message, precedents, 3, SEUIL_SUR);
   const [premier, ...autres] = resultats;
 
@@ -304,7 +315,7 @@ export async function repondreSansIa(
 }
 
 export const PAS_COMPRIS =
-  "Désolée, je n'ai pas compris. Veuillez nous contacter au **04 91 84 77 50**, ou voulez-vous parler à une conseillère ?";
+  "Désolée, je n'ai pas compris. Veuillez nous contacter au **04 91 84 77 50**, ou voulez-vous que je vous mette en relation avec une conseillère directement ?";
 
 /** Réponse où l'assistante n'a pas trouvé (sert à proposer une conseillère après 2 échecs). */
 export function estReponseEchec(texte: string): boolean {
