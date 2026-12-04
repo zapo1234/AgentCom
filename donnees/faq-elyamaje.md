@@ -24,6 +24,8 @@
 - **Boutique / commandes :** 04 91 84 77 50 (lundi–vendredi, 9h00–17h30)
 - **Service client / SAV :** via le formulaire de contact de notre centre d'aide : deskelyamaje.gorgias.help/fr-FR/contact
 - **Formations :** 07 64 08 90 45 ou formation@elyamaje.com (lundi–vendredi, 9h30–17h30)
+
+Voulez-vous aussi parler à une conseillère en temps réel ?
 [À VÉRIFIER : numéros et adresse e-mail à jour]
 
 ### Q : Êtes-vous présents sur les réseaux sociaux ?

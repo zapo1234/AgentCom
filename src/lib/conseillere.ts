@@ -79,8 +79,8 @@ const ACCEPTE =
 
 /** La cliente répond « oui » à « voulez-vous parler à une conseillère ? ». */
 export function accepteConseillere(message: string, derniereReponse: string | undefined): boolean {
-  // « …parler à une conseillère ? », « …en relation avec une conseillère directement ? »
-  if (!derniereReponse || !/une conseillère( directement)? \?/i.test(derniereReponse)) {
+  // « …parler à une conseillère ? », « …une conseillère directement ? », « …une conseillère en temps réel ? »
+  if (!derniereReponse || !/une conseillère[^?\n]{0,30} \?/i.test(derniereReponse)) {
     return false;
   }
   return ACCEPTE.test(normaliser(message));
