@@ -114,6 +114,121 @@ function TexteMisEnForme({
   );
 }
 
+// ---------------------------------------------------------------------------
+// Carte de suivi de commande : « [[suivi:etat]] » en tête du message
+// ---------------------------------------------------------------------------
+
+type EtatCarte = "recue" | "preparee" | "expediee" | "introuvable" | "erreur";
+
+const CARTES: Record<EtatCarte, { titre: string; ton: "bleu" | "vert" | "rouge"; etape: number }> = {
+  recue: { titre: "Commande reçue", ton: "bleu", etape: 1 },
+  preparee: { titre: "Commande préparée", ton: "bleu", etape: 2 },
+  expediee: { titre: "Commande expédiée", ton: "vert", etape: 3 },
+  introuvable: { titre: "Commande introuvable", ton: "rouge", etape: 0 },
+  erreur: { titre: "Suivi indisponible", ton: "rouge", etape: 0 },
+};
+
+const ETAPES = ["Reçue", "Préparée", "Expédiée"];
+
+/** Icônes dessinées en SVG (aucune image externe). */
+function IconeSuivi({ etat }: { etat: EtatCarte }) {
+  const commun = {
+    width: 22,
+    height: 22,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 2,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true,
+  };
+  switch (etat) {
+    case "recue": // presse-papiers coché
+      return (
+        <svg {...commun}>
+          <rect x="6" y="4" width="12" height="17" rx="2" />
+          <path d="M9 4.5V3h6v1.5" />
+          <path d="m9 13 2 2 4-4" />
+        </svg>
+      );
+    case "preparee": // carton
+      return (
+        <svg {...commun}>
+          <path d="M21 8 12 3 3 8v8l9 5 9-5V8Z" />
+          <path d="M3 8l9 5 9-5" />
+          <path d="M12 13v8" />
+          <path d="m7.5 5.5 9 5" />
+        </svg>
+      );
+    case "expediee": // camion
+      return (
+        <svg {...commun}>
+          <path d="M3 6h11v10H3z" />
+          <path d="M14 10h4l3 3v3h-7" />
+          <circle cx="7" cy="17.5" r="1.8" />
+          <circle cx="17" cy="17.5" r="1.8" />
+        </svg>
+      );
+    case "introuvable": // loupe barrée
+      return (
+        <svg {...commun}>
+          <circle cx="11" cy="11" r="6.5" />
+          <path d="m20 20-4.2-4.2" />
+          <path d="m8.5 8.5 5 5M13.5 8.5l-5 5" />
+        </svg>
+      );
+    case "erreur": // triangle d'alerte
+      return (
+        <svg {...commun}>
+          <path d="M12 3 2 20h20L12 3Z" />
+          <path d="M12 10v4" />
+          <path d="M12 17h.01" />
+        </svg>
+      );
+  }
+}
+
+function CarteSuivi({ etat, texte }: { etat: EtatCarte; texte: string }) {
+  const { titre, ton, etape } = CARTES[etat];
+  return (
+    <div className={`carte-suivi carte-${ton}`} role="status">
+      <div className="carte-suivi-tete">
+        <span className="carte-suivi-icone">
+          <IconeSuivi etat={etat} />
+        </span>
+        <strong className="carte-suivi-titre">{titre}</strong>
+      </div>
+      <div className="carte-suivi-texte">
+        <TexteMisEnForme texte={texte} />
+      </div>
+      {etape > 0 && (
+        <ol className="carte-suivi-etapes" aria-label={`Étape ${etape} sur 3`}>
+          {ETAPES.map((nom, i) => (
+            <li key={nom} className={i < etape ? "faite" : undefined} aria-current={i === etape - 1 ? "step" : undefined}>
+              <span className="point" />
+              {nom}
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}
+
+/** Sépare « [[suivi:etat]] » + premier paragraphe (la carte) du reste du message. */
+function lireCarte(texte: string): { etat: EtatCarte; carte: string; suite: string } | null {
+  const m = texte.match(/^\[\[suivi:(recue|preparee|expediee|introuvable|erreur)\]\]\n?/);
+  if (!m) return null;
+  const reste = texte.slice(m[0].length);
+  const coupure = reste.indexOf("\n\n");
+  return {
+    etat: m[1] as EtatCarte,
+    carte: coupure === -1 ? reste : reste.slice(0, coupure),
+    suite: coupure === -1 ? "" : reste.slice(coupure + 2),
+  };
+}
+
 export default function Chat() {
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -278,11 +393,22 @@ export default function Chat() {
                 m.role === "user" ? "bulle-client" : m.texte.startsWith("👩") ? "bulle-agent bulle-conseillere" : "bulle-agent"
               }`}
             >
-              <TexteMisEnForme
-                texte={m.texte}
-                onChoisir={m.role === "assistant" ? envoyer : undefined}
-                onOuvrir={m.role === "assistant" ? setPageOuverte : undefined}
-              />
+              {(() => {
+                const suivi = m.role === "assistant" ? lireCarte(m.texte) : null;
+                const reste = suivi ? suivi.suite : m.texte;
+                return (
+                  <>
+                    {suivi && <CarteSuivi etat={suivi.etat} texte={suivi.carte} />}
+                    {reste && (
+                      <TexteMisEnForme
+                        texte={reste}
+                        onChoisir={m.role === "assistant" ? envoyer : undefined}
+                        onOuvrir={m.role === "assistant" ? setPageOuverte : undefined}
+                      />
+                    )}
+                  </>
+                );
+              })()}
             </div>
           ),
         )}

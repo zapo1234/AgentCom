@@ -15,6 +15,7 @@ import {
   noterReponse,
 } from "@/lib/conseillere";
 import { modeAgent } from "@/lib/mode";
+import { repondreSuivi } from "@/lib/suiviCommande";
 import {
   assurerConversation,
   chargerHistorique,
@@ -94,6 +95,12 @@ export async function POST(req: Request) {
     const texte = MESSAGE_PROPOSITION_CONSEILLERE;
     await enregistrerMessages(conversationId, [{ role: "assistant", content: [{ type: "text", text: texte }] }]);
     return new Response(texte, { headers: entetesTexte("assistant") });
+  }
+  // Suivi de commande : numéro, e-mail et code postal, puis appel au backend « preparation ».
+  const suivi = await repondreSuivi(message, conversationId);
+  if (suivi) {
+    await enregistrerMessages(conversationId, [{ role: "assistant", content: [{ type: "text", text: suivi }] }]);
+    return new Response(suivi, { headers: entetesTexte("assistant") });
   }
 
   const mode = modeAgent();

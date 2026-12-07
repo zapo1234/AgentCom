@@ -759,3 +759,147 @@ button:disabled {
     gap: 8px;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Carte de suivi de commande (bleu : chez nous, vert : expédiée, rouge : problème)
+   --------------------------------------------------------------------------- */
+.carte-suivi {
+  --ton: #2563eb;
+  --ton-fond: #eff4ff;
+  --ton-bord: #c9d8fb;
+  margin: 2px 0 10px;
+  padding: 14px 16px 12px;
+  border: 1px solid var(--ton-bord);
+  border-left: 4px solid var(--ton);
+  border-radius: 14px;
+  background: var(--ton-fond);
+  min-width: min(300px, 100%);
+}
+
+.carte-suivi:last-child {
+  margin-bottom: 2px;
+}
+
+.carte-bleu {
+  --ton: #2563eb;
+  --ton-fond: #eff4ff;
+  --ton-bord: #c9d8fb;
+}
+
+.carte-vert {
+  --ton: #16a34a;
+  --ton-fond: #ecfbf1;
+  --ton-bord: #bfe9cf;
+}
+
+.carte-rouge {
+  --ton: #dc2626;
+  --ton-fond: #fef0f0;
+  --ton-bord: #f6c9c9;
+}
+
+@media (prefers-color-scheme: dark) {
+  .carte-bleu {
+    --ton: #6b9bff;
+    --ton-fond: #142038;
+    --ton-bord: #24375f;
+  }
+
+  .carte-vert {
+    --ton: #4ade80;
+    --ton-fond: #0f2618;
+    --ton-bord: #1e4a2e;
+  }
+
+  .carte-rouge {
+    --ton: #f87171;
+    --ton-fond: #2c1414;
+    --ton-bord: #552424;
+  }
+}
+
+.carte-suivi-tete {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.carte-suivi-icone {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--ton);
+  color: #ffffff;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--ton) 35%, transparent);
+}
+
+.carte-suivi-titre {
+  color: var(--ton);
+  font-size: 1.02rem;
+}
+
+.carte-suivi-texte strong {
+  color: var(--ton);
+}
+
+.carte-suivi-etapes {
+  display: flex;
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  font-size: 0.78rem;
+  color: var(--texte-doux);
+}
+
+.carte-suivi-etapes li {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+/* Trait entre deux étapes */
+.carte-suivi-etapes li + li::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--ton-bord);
+}
+
+.carte-suivi-etapes li.faite + li.faite::before {
+  background: var(--ton);
+}
+
+.carte-suivi-etapes .point {
+  position: relative;
+  z-index: 1;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--carte);
+  border: 2px solid var(--ton-bord);
+}
+
+.carte-suivi-etapes li.faite {
+  color: var(--ton);
+  font-weight: 600;
+}
+
+.carte-suivi-etapes li.faite .point {
+  background: var(--ton);
+  border-color: var(--ton);
+}
+
+.carte-suivi-etapes li[aria-current="step"] .point {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ton) 22%, transparent);
+}

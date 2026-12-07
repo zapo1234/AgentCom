@@ -59,3 +59,7 @@ ALTER TABLE conversations ADD COLUMN IF NOT EXISTS echecs      INTEGER     NOT N
 ALTER TABLE conversations ADD COLUMN IF NOT EXISTS demande_le  TIMESTAMPTZ;
 ALTER TABLE conversations ADD COLUMN IF NOT EXISTS vu_le       TIMESTAMPTZ;
 CREATE INDEX IF NOT EXISTS conversations_statut_idx ON conversations (statut);
+
+-- Suivi de commande : informations déjà données par la cliente pendant le dialogue
+--   { "etape": "numero" | "email" | "cp", "numero": "...", "email": "...", "essais": 0 }
+ALTER TABLE conversations ADD COLUMN IF NOT EXISTS suivi JSONB;

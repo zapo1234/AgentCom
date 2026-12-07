@@ -31,6 +31,9 @@ services:
       CLAUDE_EFFORT: ${CLAUDE_EFFORT:-low}
       # Mot de passe du poste conseillère (/conseillere), 8 caractères minimum
       CONSEILLERE_MOT_DE_PASSE: ${CONSEILLERE_MOT_DE_PASSE:-}
+      # Backend « preparation » pour le suivi de commande (clé envoyée dans l'en-tête X-API-KEY)
+      NEXT_PUBLIC_API_URL_PREPARATION: ${NEXT_PUBLIC_API_URL_PREPARATION:-}
+      NEXT_PUBLIC_API_URL_PREPARATION_API_KEY: ${NEXT_PUBLIC_API_URL_PREPARATION_API_KEY:-}
     volumes:
       # La FAQ est lue depuis votre dossier : modifiez-la puis « docker compose restart app ».
       - ./donnees:/app/donnees:ro

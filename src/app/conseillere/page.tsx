@@ -46,7 +46,8 @@ function depuis(date: string | null): string {
   return h < 24 ? `${h} h` : `${Math.floor(h / 24)} j`;
 }
 
-const SANS_GRAS = (t: string) => t.replace(/\*\*/g, "");
+// Retire le gras et le marqueur des cartes de suivi (« [[suivi:expediee]] » → « 📦 Suivi : »).
+const SANS_GRAS = (t: string) => t.replace(/^\[\[suivi:[a-z]+\]\]\n?/, "📦 Suivi : ").replace(/\*\*/g, "");
 
 export default function PosteConseillere() {
   const [etat, setEtat] = useState<"chargement" | "connexion" | "poste">("chargement");
