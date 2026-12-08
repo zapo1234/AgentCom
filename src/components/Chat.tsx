@@ -229,6 +229,279 @@ function lireCarte(texte: string): { etat: EtatCarte; carte: string; suite: stri
   };
 }
 
+/** « [[produits:motif:numero]] » + une phrase + une ligne « - » par produit. */
+function lireProduits(texte: string): { motif: string; numero: string; intro: string; produits: string[] } | null {
+  const m = texte.match(/^\[\[produits:(manquant|endommage):([^\]]+)\]\]\n?/);
+  if (!m) return null;
+  const lignes = texte.slice(m[0].length).split("\n");
+  return {
+    motif: m[1],
+    numero: m[2],
+    intro: lignes.filter((l) => !l.startsWith("- ")).join("\n"),
+    produits: lignes.filter((l) => l.startsWith("- ")).map((l) => l.slice(2)),
+  };
+}
+
+const AUTRE_PRODUIT = "Un autre produit (je le préciserai à la conseillère)";
+
+// ---------------------------------------------------------------------------
+// Demande de remboursement : photos des produits + preuve d'envoi du retour
+// ---------------------------------------------------------------------------
+
+interface PieceEnvoyee {
+  id: number;
+  type: "photo" | "preuve";
+  nom: string;
+}
+
+const ZONES = [
+  {
+    type: "photo" as const,
+    titre: "Photos des produits",
+    aide: "Les produits que vous nous renvoyez",
+    accepte: "image/jpeg,image/png,image/webp,image/heic,image/heif",
+  },
+  {
+    type: "preuve" as const,
+    titre: "Preuve d'envoi du retour",
+    aide: "Récépissé de dépôt ou bordereau La Poste (photo ou PDF)",
+    accepte: "image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf",
+  },
+];
+
+function IconeZone({ type }: { type: "photo" | "preuve" }) {
+  const props = {
+    viewBox: "0 0 24 24",
+    width: 20,
+    height: 20,
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 2,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true,
+  };
+  return type === "photo" ? (
+    <svg {...props}>
+      <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+      <circle cx="12" cy="13" r="3.5" />
+    </svg>
+  ) : (
+    <svg {...props}>
+      <path d="M6 3h9l4 4v14H6z" />
+      <path d="M14 3v5h5" />
+      <path d="M9 13h7M9 17h5" />
+    </svg>
+  );
+}
+
+/** « [[remboursement:numero]] » + texte. */
+function lireRemboursement(texte: string): { numero: string; texte: string } | null {
+  const m = texte.match(/^\[\[remboursement:([^\]]+)\]\]\n?/);
+  return m ? { numero: m[1], texte: texte.slice(m[0].length) } : null;
+}
+
+function CarteRemboursement({
+  numero,
+  texte,
+  conversationId,
+  actif,
+  onValider,
+}: {
+  numero: string;
+  texte: string;
+  conversationId: string | null;
+  actif: boolean;
+  onValider: (texte: string) => void;
+}) {
+  const [pieces, setPieces] = useState<PieceEnvoyee[]>([]);
+  const [envoi, setEnvoi] = useState<"photo" | "preuve" | null>(null);
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [suivi, setSuivi] = useState("");
+
+  // Reprend les fichiers déjà envoyés (page rechargée).
+  useEffect(() => {
+    if (!conversationId) return;
+    fetch(`/api/chat/fichiers?conversationId=${encodeURIComponent(conversationId)}`)
+      .then((r) => (r.ok ? r.json() : { pieces: [] }))
+      .then((d: { pieces: PieceEnvoyee[] }) => setPieces(d.pieces ?? []))
+      .catch(() => {});
+  }, [conversationId]);
+
+  async function envoyerFichiers(type: "photo" | "preuve", fichiers: FileList | null) {
+    if (!fichiers || !conversationId) return;
+    setErreur(null);
+    setEnvoi(type);
+    for (const fichier of Array.from(fichiers)) {
+      const form = new FormData();
+      form.append("conversationId", conversationId);
+      form.append("type", type);
+      form.append("fichier", fichier);
+      try {
+        const r = await fetch("/api/chat/fichiers", { method: "POST", body: form });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) {
+          setErreur(`${fichier.name} : ${d.erreur ?? "envoi impossible."}`);
+          break;
+        }
+        setPieces((p) => [...p, d.piece]);
+      } catch {
+        setErreur("Envoi impossible, vérifiez votre connexion.");
+        break;
+      }
+    }
+    setEnvoi(null);
+  }
+
+  async function retirer(id: number) {
+    if (!conversationId) return;
+    await fetch(`/api/chat/fichiers?conversationId=${encodeURIComponent(conversationId)}&id=${id}`, {
+      method: "DELETE",
+    }).catch(() => {});
+    setPieces((p) => p.filter((x) => x.id !== id));
+  }
+
+  const photos = pieces.filter((p) => p.type === "photo").length;
+  const preuves = pieces.filter((p) => p.type === "preuve").length;
+  const pret = photos > 0 && preuves > 0 && !envoi;
+
+  function valider() {
+    if (!pret) return;
+    const numeroSuivi = suivi.trim().replace(/\s+/g, " ").slice(0, 40);
+    onValider(
+      `Je demande le remboursement de ma commande n° ${numero}. ` +
+        `J'ai joint ${photos} photo${photos > 1 ? "s" : ""} des produits et la preuve d'envoi du retour.` +
+        (numeroSuivi ? ` Numéro de suivi du retour : ${numeroSuivi}.` : ""),
+    );
+  }
+
+  return (
+    <div className="carte-suivi carte-bleu carte-produits carte-remboursement">
+      <div className="carte-suivi-texte">
+        <TexteMisEnForme texte={texte} />
+      </div>
+      {ZONES.map((z) => {
+        const liste = pieces.filter((p) => p.type === z.type);
+        return (
+          <div key={z.type} className={`zone-envoi${liste.length > 0 ? " zone-remplie" : ""}`}>
+            <label className={`zone-envoi-bouton${!actif ? " inactif" : ""}`}>
+              <span className="zone-envoi-icone">
+                <IconeZone type={z.type} />
+              </span>
+              <span className="zone-envoi-texte">
+                <strong>
+                  {z.titre} {liste.length > 0 && "✓"}
+                </strong>
+                <small>{envoi === z.type ? "Envoi en cours…" : z.aide}</small>
+              </span>
+              {actif && <span className="zone-envoi-plus">+ Ajouter</span>}
+              <input
+                type="file"
+                accept={z.accepte}
+                multiple={z.type === "photo"}
+                disabled={!actif || envoi !== null}
+                onChange={(e) => {
+                  envoyerFichiers(z.type, e.target.files);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+            {liste.length > 0 && (
+              <ul className="zone-envoi-fichiers">
+                {liste.map((p) => (
+                  <li key={p.id}>
+                    <span>{p.nom}</span>
+                    {actif && (
+                      <button type="button" onClick={() => retirer(p.id)} aria-label={`Retirer ${p.nom}`}>
+                        ×
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        );
+      })}
+      {actif && (
+        <>
+          <input
+            className="zone-envoi-suivi"
+            type="text"
+            inputMode="text"
+            placeholder="Numéro de suivi du retour (facultatif)"
+            value={suivi}
+            maxLength={40}
+            onChange={(e) => setSuivi(e.target.value)}
+          />
+          {erreur && <p className="zone-envoi-erreur">{erreur}</p>}
+          <button type="button" className="bouton-produits" onClick={valider} disabled={!pret}>
+            Valider et parler à une conseillère
+          </button>
+          {!pret && !envoi && (
+            <p className="zone-envoi-aide">Ajoutez au moins une photo et la preuve d&apos;envoi pour valider.</p>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+function ListeProduits({
+  motif,
+  numero,
+  intro,
+  produits,
+  actif,
+  onValider,
+}: {
+  motif: string;
+  numero: string;
+  intro: string;
+  produits: string[];
+  actif: boolean;
+  onValider: (texte: string) => void;
+}) {
+  const [coches, setCoches] = useState<string[]>([]);
+  const choix = [...produits, AUTRE_PRODUIT];
+  const basculer = (p: string) => setCoches((c) => (c.includes(p) ? c.filter((x) => x !== p) : [...c, p]));
+  const valider = () => {
+    if (coches.length === 0) return;
+    const plusieurs = coches.length > 1;
+    const debut =
+      motif === "manquant"
+        ? plusieurs
+          ? `J'ai des produits qui manquent à ma commande n° ${numero}`
+          : `J'ai un produit qui manque à ma commande n° ${numero}`
+        : plusieurs
+          ? `J'ai des produits endommagés dans ma commande n° ${numero}`
+          : `J'ai un produit endommagé dans ma commande n° ${numero}`;
+    onValider(`${debut} : ${coches.join(", ")}`);
+  };
+  return (
+    <div className={`carte-suivi carte-${motif === "manquant" ? "bleu" : "rouge"} carte-produits`}>
+      <div className="carte-suivi-texte">
+        <TexteMisEnForme texte={intro} />
+      </div>
+      <ul className="liste-produits">
+        {choix.map((p) => (
+          <li key={p}>
+            <label>
+              <input type="checkbox" checked={coches.includes(p)} onChange={() => basculer(p)} disabled={!actif} />
+              <span>{p}</span>
+            </label>
+          </li>
+        ))}
+      </ul>
+      {actif && (
+        <button type="button" className="bouton-produits" onClick={valider} disabled={coches.length === 0}>
+          Valider et parler à une conseillère
+        </button>
+      )}
+    </div>
+  );
+}
+
 export default function Chat() {
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -391,9 +664,41 @@ export default function Chat() {
               key={i}
               className={`bulle ${
                 m.role === "user" ? "bulle-client" : m.texte.startsWith("👩") ? "bulle-agent bulle-conseillere" : "bulle-agent"
+              }${
+                m.role === "assistant" && (m.texte.startsWith("[[produits:") || m.texte.startsWith("[[remboursement:"))
+                  ? " bulle-produits"
+                  : ""
               }`}
             >
               {(() => {
+                const remboursement = m.role === "assistant" ? lireRemboursement(m.texte) : null;
+                if (remboursement) {
+                  // La carte reste active tant que la demande n'a pas été validée ou annulée.
+                  const suite = messages.slice(i + 1);
+                  const terminee = suite.some(
+                    (x) =>
+                      (x.role === "user" && /^(Je demande le remboursement|annuler|annule|stop)\b/i.test(x.texte.trim())) ||
+                      (x.role === "assistant" && x.texte.startsWith("[[")),
+                  );
+                  return (
+                    <CarteRemboursement
+                      {...remboursement}
+                      conversationId={conversationId}
+                      actif={!terminee && statut === "assistant" && !enCours}
+                      onValider={envoyer}
+                    />
+                  );
+                }
+                const liste = m.role === "assistant" ? lireProduits(m.texte) : null;
+                if (liste) {
+                  return (
+                    <ListeProduits
+                      {...liste}
+                      actif={i === messages.length - 1 && statut === "assistant" && !enCours}
+                      onValider={envoyer}
+                    />
+                  );
+                }
                 const suivi = m.role === "assistant" ? lireCarte(m.texte) : null;
                 const reste = suivi ? suivi.suite : m.texte;
                 return (

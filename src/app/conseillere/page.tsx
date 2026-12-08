@@ -16,6 +16,46 @@ interface Detail {
   messages: { role: "user" | "assistant"; texte: string }[];
   statut: string;
   conseillere: string | null;
+  pieces?: { id: number; type: "photo" | "preuve"; nom: string; mime: string; taille: number }[];
+}
+
+const LIBELLES_PIECES = { photo: "📷 Photos des produits", preuve: "🧾 Preuve d'envoi du retour" } as const;
+
+/** Fichiers envoyés par la cliente pour son remboursement : vignettes cliquables. */
+function PiecesJointes({ pieces }: { pieces: NonNullable<Detail["pieces"]> }) {
+  return (
+    <div className="poste-pieces">
+      {(["photo", "preuve"] as const).map((type) => {
+        const liste = pieces.filter((p) => p.type === type);
+        if (liste.length === 0) return null;
+        return (
+          <div key={type} className="poste-pieces-groupe">
+            <strong>{LIBELLES_PIECES[type]}</strong>
+            <div className="poste-pieces-liste">
+              {liste.map((p) => (
+                <a
+                  key={p.id}
+                  className="poste-piece"
+                  href={`/api/conseillere/fichiers/${p.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={`${p.nom} (${Math.max(1, Math.round(p.taille / 1024))} Ko)`}
+                >
+                  {p.mime.startsWith("image/") && p.mime !== "image/heic" ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={`/api/conseillere/fichiers/${p.id}`} alt={p.nom} loading="lazy" />
+                  ) : (
+                    <span className="poste-piece-doc">{p.mime === "application/pdf" ? "PDF" : "HEIC"}</span>
+                  )}
+                  <span className="poste-piece-nom">{p.nom}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 const CLE_PRENOM = "elyamaje-conseillere-prenom";
@@ -47,7 +87,10 @@ function depuis(date: string | null): string {
 }
 
 // Retire le gras et le marqueur des cartes de suivi (« [[suivi:expediee]] » → « 📦 Suivi : »).
-const SANS_GRAS = (t: string) => t.replace(/^\[\[suivi:[a-z]+\]\]\n?/, "📦 Suivi : ").replace(/\*\*/g, "");
+const SANS_GRAS = (t: string) => t.replace(/^\[\[suivi:[a-z]+\]\]\n?/, "📦 Suivi : ")
+    .replace(/^\[\[produits:[a-z]+:[^\]]*\]\]\n?/, "🧾 Produits proposés : ")
+    .replace(/^\[\[remboursement:[^\]]*\]\]\n?/, "💶 Remboursement : ")
+    .replace(/\*\*/g, "");
 
 export default function PosteConseillere() {
   const [etat, setEtat] = useState<"chargement" | "connexion" | "poste">("chargement");
@@ -211,7 +254,7 @@ export default function PosteConseillere() {
   const groupes: { titre: string; statut: Resume["statut"] }[] = [
     { titre: "En attente", statut: "attente" },
     { titre: "En cours", statut: "conseillere" },
-    { titre: "Terminées (24 h)", statut: "close" },
+    { titre: "Terminées (14 jours)", statut: "close" },
   ];
 
   return (
@@ -282,6 +325,8 @@ export default function PosteConseillere() {
                 {detail?.statut === "assistant" ? " · rendue à l'assistante" : ""}
               </span>
             </div>
+
+            {detail?.pieces && detail.pieces.length > 0 && <PiecesJointes pieces={detail.pieces} />}
 
             <div className="poste-fil">
               {!detail && <p className="poste-vide">Chargement…</p>}

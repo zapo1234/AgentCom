@@ -63,3 +63,20 @@ CREATE INDEX IF NOT EXISTS conversations_statut_idx ON conversations (statut);
 -- Suivi de commande : informations déjà données par la cliente pendant le dialogue
 --   { "etape": "numero" | "email" | "cp", "numero": "...", "email": "...", "essais": 0 }
 ALTER TABLE conversations ADD COLUMN IF NOT EXISTS suivi JSONB;
+
+-- Demande de remboursement : fichiers envoyés par la cliente dans le chat
+--   type « photo » : photos des produits renvoyés
+--   type « preuve » : preuve d'envoi du retour (récépissé de dépôt / bordereau La Poste)
+-- Supprimés automatiquement au bout de 3 mois.
+CREATE TABLE IF NOT EXISTS pieces_jointes (
+  id              BIGSERIAL   PRIMARY KEY,
+  conversation_id UUID        NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+  type            TEXT        NOT NULL CHECK (type IN ('photo', 'preuve')),
+  nom             TEXT        NOT NULL,
+  mime            TEXT        NOT NULL,
+  taille          INTEGER     NOT NULL,
+  contenu         BYTEA       NOT NULL,
+  cree_le         TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS pieces_jointes_conversation_idx ON pieces_jointes (conversation_id);
+DELETE FROM pieces_jointes WHERE cree_le < now() - interval '3 months';

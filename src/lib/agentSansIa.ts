@@ -144,11 +144,30 @@ const MOTS_DE_REMERCIEMENT = new Set(
 );
 const MARQUES_DE_MERCI = /\b(merci|mercii|merciii|thanks|thank you|remercie|remercier)\b/;
 
+// Dans un message qui contient « merci », ces tournures montrent une nouvelle demande (« merci de m'envoyer… »).
+const DEMANDE_DANS_LE_MERCI =
+  /\b(merci de|merci d|je veux|je voudrais|j aimerais|je souhaite|pouvez|pourriez|peux tu|peut on|comment|pourquoi|quand|combien|ou est|ou sont|est ce|mais|par contre|cependant|toujours pas|pas recu|pas encore|probleme|souci|manque|abime|casse|rembours\w*|annul\w*|retour)\b/;
+// Merci + un mot de remerciement chaleureux, sans demande : « merci pour le traitement », « merci pour tout »…
+const PAROLES_DE_MERCI = /\b(c est gentil|trop gentil|tres gentil|vous etes (top|super|geniale?s?|adorables?)|bon travail|bravo)\b/;
+
+/** « Merci pour le traitement », « merci pour votre aide », « super merci », « c'est gentil »… */
+function estRemerciement(message: string): boolean {
+  const n = normaliser(message);
+  if (message.includes("?") || DEMANDE_DANS_LE_MERCI.test(n)) return false;
+  if (PAROLES_DE_MERCI.test(n) && n.split(" ").length <= 12) return true;
+  if (!MARQUES_DE_MERCI.test(n)) return false;
+  // Un remerciement reste court ; au-delà, il cache sans doute une autre question.
+  return (
+    motsCles(message).every((m) => MOTS_DE_REMERCIEMENT.has(m)) ||
+    /^(merci|mercii|merciii|super merci|top merci|parfait merci|ok merci|d accord merci|je vous remercie|merci beaucoup|merci bien)\b/.test(n) && n.split(" ").length <= 12
+  );
+}
+
 function reponseCourtoisie(message: string): string | null {
   const n = normaliser(message);
   // Remerciement sans nouvelle question (« merci pour les informations ») : on ne cherche pas dans la FAQ.
-  if (MARQUES_DE_MERCI.test(n) && !message.includes("?") && motsCles(message).every((m) => MOTS_DE_REMERCIEMENT.has(m))) {
-    return "Avec plaisir ! N'hésitez pas si vous avez une autre question, je reste à votre disposition.";
+  if (estRemerciement(message)) {
+    return "Avec plaisir ! Au plaisir de vous retrouver chez Elyamaje. N'hésitez pas si vous avez une autre question, je reste à votre disposition.";
   }
   if (AU_REVOIR.has(n) || [...AU_REVOIR].some((f) => n.startsWith(f) && n.length < f.length + 15)) {
     return "Merci pour votre visite et à bientôt chez Elyamaje !";

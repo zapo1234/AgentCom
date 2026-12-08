@@ -98,9 +98,16 @@ export async function POST(req: Request) {
   }
   // Suivi de commande : numéro, e-mail et code postal, puis appel au backend « preparation ».
   const suivi = await repondreSuivi(message, conversationId);
+  if (suivi && "transmettre" in suivi) {
+    // Produit manquant / endommagé : le message de la cliente (n° de commande + produits) part à la conseillère.
+    const texte = horairesOuverts() ? MESSAGE_ATTENTE : MESSAGE_HORS_HORAIRES;
+    await changerStatut(conversationId, "attente");
+    await enregistrerMessages(conversationId, [{ role: "assistant", content: [{ type: "text", text: texte }] }]);
+    return new Response(texte, { headers: entetesTexte("attente") });
+  }
   if (suivi) {
-    await enregistrerMessages(conversationId, [{ role: "assistant", content: [{ type: "text", text: suivi }] }]);
-    return new Response(suivi, { headers: entetesTexte("assistant") });
+    await enregistrerMessages(conversationId, [{ role: "assistant", content: [{ type: "text", text: suivi.texte }] }]);
+    return new Response(suivi.texte, { headers: entetesTexte("assistant") });
   }
 
   const mode = modeAgent();

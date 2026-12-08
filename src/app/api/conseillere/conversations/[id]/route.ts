@@ -7,6 +7,7 @@ import {
 } from "@/lib/conseillere";
 import { chargerHistorique, enregistrerMessages, versAffichage } from "@/lib/conversations";
 import { pool } from "@/lib/db";
+import { listerPieces } from "@/lib/piecesJointes";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,7 +29,8 @@ export async function GET(req: Request, { params }: Contexte) {
   const historique = await chargerHistorique(id);
   const etat = await lireStatut(id);
   await pool.query("UPDATE conversations SET vu_le = now() WHERE id = $1", [id]);
-  return Response.json({ messages: versAffichage(historique), ...etat });
+  const pieces = await listerPieces(id);
+  return Response.json({ messages: versAffichage(historique), ...etat, pieces });
 }
 
 /**

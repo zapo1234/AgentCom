@@ -13,7 +13,7 @@ function apercu(contenu: unknown): string {
   return "";
 }
 
-/** GET : conversations en attente, en cours, et clôturées dans les dernières 24 h. */
+/** GET : conversations en attente, en cours, et clôturées dans les 14 derniers jours. */
 export async function GET(req: Request) {
   if (!estConnectee(req)) return Response.json({ erreur: "Non connectée." }, { status: 401 });
 
@@ -26,7 +26,7 @@ export async function GET(req: Request) {
           AND m.cree_le > COALESCE(c.vu_le, c.demande_le, 'epoch')) AS non_lus
     FROM conversations c
     WHERE c.statut IN ('attente', 'conseillere')
-       OR (c.statut = 'close' AND c.maj_le > now() - interval '24 hours')
+       OR (c.statut = 'close' AND c.maj_le > now() - interval '14 days')
     ORDER BY CASE c.statut WHEN 'attente' THEN 0 WHEN 'conseillere' THEN 1 ELSE 2 END, c.demande_le
     LIMIT 100`);
 
