@@ -17,6 +17,8 @@ interface Detail {
   statut: string;
   conseillere: string | null;
   pieces?: { id: number; type: "photo" | "preuve"; nom: string; mime: string; taille: number }[];
+  /** Notes données par la cliente : { idAvis: note sur 5 }. */
+  notes?: Record<string, number>;
 }
 
 const LIBELLES_PIECES = { photo: "📷 Photos des produits", preuve: "🧾 Preuve d'envoi du retour" } as const;
@@ -90,7 +92,18 @@ function depuis(date: string | null): string {
 const SANS_GRAS = (t: string) => t.replace(/^\[\[suivi:[a-z]+\]\]\n?/, "📦 Suivi : ")
     .replace(/^\[\[produits:[a-z]+:[^\]]*\]\]\n?/, "🧾 Produits proposés : ")
     .replace(/^\[\[remboursement:[^\]]*\]\]\n?/, "💶 Remboursement : ")
+    .replace(/\[\[avis:\d+\]\]/, "")
     .replace(/\*\*/g, "");
+
+/** « Note de la cliente : ★★★★☆ 4/5 » sous le message de fin, ou « pas encore notée ». */
+function noteCliente(texte: string, notes: Record<string, number> | undefined): string | null {
+  const id = /\[\[avis:(\d+)\]\]/.exec(texte)?.[1];
+  if (!id) return null;
+  const note = notes?.[id];
+  return note
+    ? `Note de la cliente : ${"★".repeat(note)}${"☆".repeat(5 - note)} ${note}/5`
+    : "Note de la cliente : pas encore notée";
+}
 
 export default function PosteConseillere() {
   const [etat, setEtat] = useState<"chargement" | "connexion" | "poste">("chargement");
@@ -344,6 +357,9 @@ export default function PosteConseillere() {
                       </span>
                     )}
                     {SANS_GRAS(m.texte.replace(/^(🔔|👩)\s*/, ""))}
+                    {avis && noteCliente(m.texte, detail.notes) && (
+                      <span className="poste-note">{noteCliente(m.texte, detail.notes)}</span>
+                    )}
                   </div>
                 );
               })}

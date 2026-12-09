@@ -14,6 +14,7 @@ import {
   lireStatut,
   noterReponse,
 } from "@/lib/conseillere";
+import { notesConversation } from "@/lib/avis";
 import { modeAgent } from "@/lib/mode";
 import { repondreSuivi } from "@/lib/suiviCommande";
 import {
@@ -37,7 +38,8 @@ export async function GET(req: Request) {
   if (!UUID.test(id)) return Response.json({ messages: [] });
   const historique = await chargerHistorique(id);
   const { statut } = await lireStatut(id);
-  return Response.json({ messages: versAffichage(historique), statut });
+  const notes = await notesConversation(id);
+  return Response.json({ messages: versAffichage(historique), statut, notes });
 }
 
 /** POST /api/chat : envoie un message et reçoit la réponse en flux continu. */

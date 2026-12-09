@@ -561,6 +561,7 @@ async function dialogue(message: string, conversationId: string): Promise<string
     if (cp) {
       compris = true;
       etat.etape = "cp";
+      etat.cp = cp; // gardé pour la vérification du numéro de colis (remboursement)
       const resultat = await verifierCommande(etat.numero!, etat.email!, cp);
       return conclure(conversationId, etat, resultat);
     }
@@ -722,8 +723,9 @@ async function verifierColis(conversationId: string, etat: EtatSuivi, message: s
       "\n\nVoulez-vous que je vous mette en relation avec une conseillère ?"
     );
   }
-  if (resultat.etat === "trouvee" && resultat.colis && resultat.colis.replace(/\s/g, "").toUpperCase() === colis) {
-    return demanderPieces(conversationId, etat.numero!, colis);
+  // Le backend renvoie un numéro de suivi : le colis est reconnu, on passe à la dernière étape.
+  if (resultat.etat === "trouvee" && resultat.colis) {
+    return demanderPieces(conversationId, etat.numero!, resultat.colis);
   }
 
   const essais = etat.essais + 1;

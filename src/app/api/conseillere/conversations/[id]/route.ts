@@ -8,6 +8,7 @@ import {
 import { chargerHistorique, enregistrerMessages, versAffichage } from "@/lib/conversations";
 import { pool } from "@/lib/db";
 import { listerPieces } from "@/lib/piecesJointes";
+import { creerAvis, notesConversation } from "@/lib/avis";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,7 +31,8 @@ export async function GET(req: Request, { params }: Contexte) {
   const etat = await lireStatut(id);
   await pool.query("UPDATE conversations SET vu_le = now() WHERE id = $1", [id]);
   const pieces = await listerPieces(id);
-  return Response.json({ messages: versAffichage(historique), ...etat, pieces });
+  const notes = await notesConversation(id);
+  return Response.json({ messages: versAffichage(historique), ...etat, pieces, notes });
 }
 
 /**
@@ -74,12 +76,15 @@ export async function POST(req: Request, { params }: Contexte) {
       await changerStatut(id, "assistant");
       await ajouter(
         id,
-        `${PREFIXE_NOTICE}${prenom} vous a remise entre les mains de l'assistante Elyamaje. Posez-moi vos questions, ou demandez à nouveau une conseillère si besoin.`,
+        `${PREFIXE_NOTICE}${await creerAvis(id, etat.conseillere ?? prenom)}${prenom} vous a remise entre les mains de l'assistante Elyamaje. Posez-moi vos questions, ou demandez à nouveau une conseillère si besoin.`,
       );
       break;
     case "clore":
       await changerStatut(id, "close");
-      await ajouter(id, `${PREFIXE_NOTICE}${prenom} a clôturé la conversation. Merci et à bientôt chez Elyamaje !`);
+      await ajouter(
+        id,
+        `${PREFIXE_NOTICE}${await creerAvis(id, etat.conseillere ?? prenom)}${prenom} a clôturé la conversation. Merci et à bientôt chez Elyamaje !`,
+      );
       break;
     default:
       return Response.json({ erreur: "Action inconnue." }, { status: 400 });

@@ -502,6 +502,79 @@ function ListeProduits({
   );
 }
 
+const LIBELLES_NOTE = ["", "Très déçue", "Déçue", "Correct", "Satisfaite", "Très satisfaite"];
+
+/** 5 étoiles grises : au survol puis au clic, elles deviennent dorées jusqu'au niveau choisi. */
+function NotationConseillere({
+  avisId,
+  conversationId,
+  noteInitiale,
+}: {
+  avisId: string;
+  conversationId: string | null;
+  noteInitiale: number | null;
+}) {
+  const [note, setNote] = useState<number | null>(noteInitiale);
+  const [survol, setSurvol] = useState(0);
+  const [envoi, setEnvoi] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (noteInitiale) setNote(noteInitiale);
+  }, [noteInitiale]);
+
+  async function noter(n: number) {
+    if (!conversationId || envoi) return;
+    const precedente = note;
+    setNote(n);
+    setEnvoi(true);
+    setErreur(null);
+    try {
+      const rep = await fetch("/api/chat/avis", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ conversationId, avisId, note: n }),
+      });
+      if (!rep.ok) throw new Error();
+    } catch {
+      setNote(precedente);
+      setErreur("Votre note n'a pas pu être enregistrée. Réessayez.");
+    } finally {
+      setEnvoi(false);
+    }
+  }
+
+  const allumees = survol || note || 0;
+  return (
+    <div className="notation">
+      <p className="notation-titre">{note ? "Merci pour votre avis !" : "Comment s'est passé votre échange ?"}</p>
+      <div className="notation-etoiles" role="radiogroup" aria-label="Notez la conseillère" onMouseLeave={() => setSurvol(0)}>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <button
+            key={n}
+            type="button"
+            role="radio"
+            aria-checked={note === n}
+            aria-label={`${n} étoile${n > 1 ? "s" : ""} sur 5`}
+            className={`etoile${n <= allumees ? " etoile-allumee" : ""}`}
+            onMouseEnter={() => setSurvol(n)}
+            onFocus={() => setSurvol(n)}
+            onBlur={() => setSurvol(0)}
+            onClick={() => noter(n)}
+            disabled={envoi}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2.5l2.94 5.96 6.56.95-4.75 4.63 1.12 6.54L12 17.5l-5.87 3.08 1.12-6.54L2.5 9.41l6.56-.95L12 2.5z" />
+            </svg>
+          </button>
+        ))}
+      </div>
+      <p className="notation-libelle">{allumees ? LIBELLES_NOTE[allumees] : " "}</p>
+      {erreur && <p className="notation-erreur">{erreur}</p>}
+    </div>
+  );
+}
+
 export default function Chat() {
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -512,6 +585,8 @@ export default function Chat() {
   const [modeSansIa, setModeSansIa] = useState(false);
   // Qui a la main : assistant, attente (d'une conseillère), conseillere, close.
   const [statut, setStatut] = useState("assistant");
+  // Notes déjà données aux conseillères : { idAvis: note }.
+  const [notes, setNotes] = useState<Record<string, number>>({});
   const finRef = useRef<HTMLDivElement>(null);
   const champRef = useRef<HTMLTextAreaElement>(null);
 
@@ -528,9 +603,10 @@ export default function Chat() {
     if (existant) {
       fetch(`/api/chat?conversationId=${encodeURIComponent(id)}`)
         .then((r) => (r.ok ? r.json() : { messages: [] }))
-        .then((d: { messages: Message[]; statut?: string }) => {
+        .then((d: { messages: Message[]; statut?: string; notes?: Record<string, number> }) => {
           setMessages(d.messages ?? []);
           setStatut(d.statut ?? "assistant");
+          setNotes(d.notes ?? {});
         })
         .catch(() => {});
     }
@@ -542,8 +618,9 @@ export default function Chat() {
     const minuteur = setInterval(() => {
       fetch(`/api/chat?conversationId=${encodeURIComponent(conversationId)}`)
         .then((r) => (r.ok ? r.json() : null))
-        .then((d: { messages: Message[]; statut?: string } | null) => {
+        .then((d: { messages: Message[]; statut?: string; notes?: Record<string, number> } | null) => {
           if (!d) return;
+          if (d.notes) setNotes(d.notes);
           setMessages((actuels) =>
             d.messages.length !== actuels.length ||
             d.messages[d.messages.length - 1]?.texte !== actuels[actuels.length - 1]?.texte
@@ -616,6 +693,7 @@ export default function Chat() {
     setMessages([]);
     setErreur(null);
     setStatut("assistant");
+    setNotes({});
     champRef.current?.focus();
   }
 
@@ -656,9 +734,24 @@ export default function Chat() {
 
         {messages.map((m, i) =>
           m.role === "assistant" && m.texte === "" ? null : m.role === "assistant" && m.texte.startsWith("🔔") ? (
-            <div key={i} className="chat-avis" role="status">
-              <TexteMisEnForme texte={m.texte.replace(/^🔔\s*/, "")} />
-            </div>
+            (() => {
+              // Fin d'un échange avec une conseillère : le message porte [[avis:ID]] → étoiles à cliquer.
+              const avisId = /\[\[avis:(\d+)\]\]/.exec(m.texte)?.[1];
+              return (
+                <Fragment key={i}>
+                  <div className="chat-avis" role="status">
+                    <TexteMisEnForme texte={m.texte.replace(/^🔔\s*/, "").replace(/\[\[avis:\d+\]\]/, "")} />
+                  </div>
+                  {avisId && (
+                    <NotationConseillere
+                      avisId={avisId}
+                      conversationId={conversationId}
+                      noteInitiale={notes[avisId] ?? null}
+                    />
+                  )}
+                </Fragment>
+              );
+            })()
           ) : (
             <div
               key={i}

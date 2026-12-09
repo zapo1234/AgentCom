@@ -68,6 +68,19 @@ ALTER TABLE conversations ADD COLUMN IF NOT EXISTS suivi JSONB;
 --   type « photo » : photos des produits renvoyés
 --   type « preuve » : preuve d'envoi du retour (récépissé de dépôt / bordereau La Poste)
 -- Supprimés automatiquement au bout de 3 mois.
+-- Note (1 à 5 étoiles) donnée par la cliente à la fin d'un échange avec une conseillère.
+-- Une ligne est créée quand la conseillère clôture ou rend la main ; « note » reste vide tant que
+-- la cliente n'a pas cliqué sur les étoiles.
+CREATE TABLE IF NOT EXISTS avis_conseillere (
+  id              BIGSERIAL   PRIMARY KEY,
+  conversation_id UUID        NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+  conseillere     TEXT        NOT NULL,
+  note            SMALLINT    CHECK (note BETWEEN 1 AND 5),
+  cree_le         TIMESTAMPTZ NOT NULL DEFAULT now(),
+  note_le         TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS avis_conseillere_conversation_idx ON avis_conseillere (conversation_id);
+
 CREATE TABLE IF NOT EXISTS pieces_jointes (
   id              BIGSERIAL   PRIMARY KEY,
   conversation_id UUID        NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
