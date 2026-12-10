@@ -4,10 +4,12 @@ import { PAS_COMPRIS, estReponseEchec, repondreSansIa } from "@/lib/agentSansIa"
 import {
   MESSAGE_ATTENTE,
   MESSAGE_HORS_HORAIRES,
+  MESSAGE_PROBLEME_SITE,
   MESSAGE_PROPOSITION_CONSEILLERE,
   TEXTE_BOUTON,
   accepteConseillere,
   insatisfaite,
+  problemeSite,
   changerStatut,
   demandeConseillere,
   horairesOuverts,
@@ -16,7 +18,13 @@ import {
 } from "@/lib/conseillere";
 import { notesConversation } from "@/lib/avis";
 import { modeAgent } from "@/lib/mode";
-import { repondreSuivi } from "@/lib/suiviCommande";
+import {
+  PROPOSITION_REMBOURSEMENT,
+  ajouterPropositionRemboursement,
+  demandeRetour,
+  repondreSuivi,
+  suiviConfigure,
+} from "@/lib/suiviCommande";
 import {
   assurerConversation,
   chargerHistorique,
@@ -93,8 +101,9 @@ export async function POST(req: Request) {
   }
   if (etat.statut === "close") await changerStatut(conversationId, "assistant");
   // « Je ne trouve pas de solution à ma demande », « ça ne m'aide pas »… : on propose une conseillère.
-  if (insatisfaite(message)) {
-    const texte = MESSAGE_PROPOSITION_CONSEILLERE;
+  // « Je n'arrive pas à payer », « problème avec mon compte »… : une conseillère directement.
+  if (insatisfaite(message) || problemeSite(message)) {
+    const texte = insatisfaite(message) ? MESSAGE_PROPOSITION_CONSEILLERE : MESSAGE_PROBLEME_SITE;
     await enregistrerMessages(conversationId, [{ role: "assistant", content: [{ type: "text", text: texte }] }]);
     return new Response(texte, { headers: entetesTexte("assistant") });
   }
@@ -113,6 +122,8 @@ export async function POST(req: Request) {
   }
 
   const mode = modeAgent();
+  // « Je veux renvoyer / retourner ma commande » : on propose aussi le parcours de remboursement.
+  const proposerRemboursement = suiviConfigure() && demandeRetour(message);
   const encodeur = new TextEncoder();
   const flux = new ReadableStream<Uint8Array>({
     async start(controleur) {
@@ -137,6 +148,7 @@ export async function POST(req: Request) {
             "\n\nJe ne parviens pas à vous répondre précisément. Voulez-vous échanger avec une conseillère ?\n▸ " +
             TEXTE_BOUTON;
         }
+        if (proposerRemboursement) texte = ajouterPropositionRemboursement(texte);
         envoyer(texte);
         await enregistrerMessages(conversationId, [
           { role: "assistant", content: [{ type: "text", text: texte }] },
@@ -150,6 +162,11 @@ export async function POST(req: Request) {
         }
         const nouveaux = await faireRepondreAgent([...historique, messageClient], conversationId, envoyer);
         await enregistrerMessages(conversationId, nouveaux);
+        if (proposerRemboursement) {
+          const ajout = "\n\n" + PROPOSITION_REMBOURSEMENT;
+          envoyer(ajout);
+          await enregistrerMessages(conversationId, [{ role: "assistant", content: [{ type: "text", text: ajout.trim() }] }]);
+        }
       } catch (e) {
         // Si l'IA échoue avant d'avoir écrit quoi que ce soit, on bascule sur la FAQ.
         if (!texteEnvoye) {

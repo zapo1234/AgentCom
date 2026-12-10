@@ -273,6 +273,12 @@ const CONTEXTE_COMMANDE =
 export function demandeProbleme(message: string): Motif | null {
   const n = normaliser(message);
   if (!CONTEXTE_PRODUIT.test(n)) return null;
+  // « Je n'ai pas reçu les informations / le mail / ma facture » : ce n'est pas un produit.
+  if (PAS_RECU_AUTRE_CHOSE.test(n) && !/\b(manque|manquant\w*|un produit|un article)\b/.test(n)) return null;
+  // « Je n'ai pas reçu mon numéro de suivi » : c'est un suivi de commande, pas un produit manquant.
+  if (PARLE_DU_SUIVI.test(n) && !/\b(manque|manquant\w*|un produit|un article|abime\w*|casse\w*|endommag\w*)\b/.test(n)) {
+    return null;
+  }
   // « Je n'ai pas reçu ma commande / mon colis » : c'est un suivi de livraison, pas un produit manquant.
   if (
     /\b(pas|jamais|toujours pas|rien) (encore )?(recu|eu) (ma|mon|mes|la|le|les) (commande|commandes|colis|paquet|livraison|cde)\b/.test(n) &&
@@ -313,6 +319,51 @@ export function demandeRemboursement(message: string): boolean {
   return DEMANDE_REMBOURSEMENT.test(n) && (REMBOURSEMENT.test(n) || /\b(renvoye|retourne|reexpedie)\b/.test(n));
 }
 
+// « Je veux renvoyer / retourner ma commande », « comment retourner un produit », « faire un retour »…
+const VEUT_RETOURNER =
+  /\b(je veux|je voudrais|j aimerais|je souhaite|je souhaiterais|je compte|je dois|comment|puis je|je peux|est ce que je peux|possible de|peut on|on peut|veux|voudrais|souhaite)\b.*\b(renvoyer|retourner|rendre|retour|faire un retour)\b/;
+const OBJET_DU_RETOUR =
+  /\b(commande|commandes|colis|paquet|produit|produits|article|articles|achat|achats|kit|coffret|lampe|ponceuse|vernis|flacon|flacons)\b/;
+
+/** « Je n'ai pas reçu les informations / de mail / ma facture / de réponse »… : autre chose qu'un produit. */
+const PAS_RECU_AUTRE_CHOSE =
+  /\b(pas|jamais|toujours pas|rien|aucun|aucune) (encore )?(recu |eu )?(de|d |les |la |le |l |mes |mon |ma |aucun |aucune |un |une )?(information|informations|info|infos|mail|mails|email|emails|e mail|confirmation|facture|factures|code|codes|lien|liens|sms|message|messages|reponse|reponses|nouvelle|nouvelles|retour de votre part|appel|rappel)\b/;
+
+const SANS_INFOS =
+  /\b(je (n |ne )?(ai|l ai|les ai|en ai) (pas|plus|aucune?|rien)|j ai (pas|plus|aucune?|rien)|j l ai pas|je (ne )?(sais|connais|trouve|retrouve|vois|me souviens|me rappelle|rappelle) (pas|plus|rien)|je sais pas|jsp|aucune idee|pas d idee|pas la moindre idee|je (l ai|les ai) (perdu|perdue|perdus|supprime|supprimee?s?|efface)|perdu (le|mon|ma|mes|l)|(je (ne )?)?(m en )?souviens plus|pas sous la main|pas avec moi)\b/;
+
+/** La cliente répond qu'elle n'a pas l'information demandée (sans la donner dans le même message). */
+export function sansLesInformations(message: string): boolean {
+  const n = normaliser(message);
+  if (/\d{3,}|@/.test(message)) return false; // elle donne quand même un numéro ou un e-mail
+  if (/\b(compris|comprends|recu|reçu|eu de reponse)\b/.test(n)) return false;
+  return SANS_INFOS.test(n);
+}
+
+/** « numéro de suivi », « lien de suivi », « mail de suivi », « n° de tracking »… */
+const PARLE_DU_SUIVI =
+  /\b(numero|num|no|n|lien|mail|email|e mail|code|sms|message) (de |du )?(suivi|tracking)\b|\btracking\b/;
+
+/** La cliente veut renvoyer ou retourner une commande (sans parler encore de remboursement). */
+export function demandeRetour(message: string): boolean {
+  const n = normaliser(message);
+  if (demandeRemboursement(message)) return false;
+  return (VEUT_RETOURNER.test(n) && OBJET_DU_RETOUR.test(n)) || /\b(faire|effectuer) un retour\b/.test(n);
+}
+
+/** Choix cliquable ajouté après la réponse : le clic envoie la phrase qui lance le parcours de remboursement. */
+export const PROPOSITION_REMBOURSEMENT = "Vous souhaitez un remboursement ?\n▸ Je souhaite un remboursement";
+
+/** Ajoute la proposition de remboursement à une réponse (avant « Parler à une conseillère » s'il est là). */
+export function ajouterPropositionRemboursement(texte: string): string {
+  if (texte.includes(PROPOSITION_REMBOURSEMENT)) return texte;
+  const conseillere = "\n▸ Parler à une conseillère";
+  const i = texte.indexOf(conseillere);
+  return i >= 0
+    ? `${texte.slice(0, i)}\n\n${PROPOSITION_REMBOURSEMENT}${texte.slice(i)}`
+    : `${texte}\n\n${PROPOSITION_REMBOURSEMENT}`;
+}
+
 const MOTS_MOTIF: Record<Exclude<Motif, "remboursement">, string> = { manquant: "manquants", endommage: "endommagés" };
 
 /** Liste à cocher : « [[produits:motif:numero]] », une phrase, puis une ligne « - » par produit. */
@@ -350,6 +401,10 @@ const AUTRE_SUJET =
 export function demandeSuivi(message: string): boolean {
   const n = normaliser(message);
   if (DEMANDE_SUIVI.test(n)) return true;
+  // « Je n'ai pas reçu mon numéro de suivi », « aucun mail de suivi », « pas eu de lien de suivi »…
+  if (PARLE_DU_SUIVI.test(n) && /\b(pas|jamais|aucun|aucune|rien|ou|donner|envoyer|avoir|obtenir|recevoir|besoin|veux|voudrais|aimerais|souhaite|souhaiterais|cherche|quel|quelle)\b/.test(n)) {
+    return true;
+  }
   if (AUTRE_SUJET.test(n)) return false;
   // « Je n'ai toujours rien reçu », « j'ai rien reçu »
   if (/\b(rien|toujours pas|jamais) (recu|eu|arrive)\b/.test(n)) return true;
@@ -476,6 +531,17 @@ async function dialogue(message: string, conversationId: string): Promise<string
   if (enCours && ABANDON.test(normaliser(message))) {
     await ecrireEtat(conversationId, null);
     return "D'accord ! N'hésitez pas si vous avez une autre question.";
+  }
+
+  // « Je n'ai pas les informations », « je ne sais pas », « je ne retrouve pas mon numéro »…
+  // pendant les questions sur la commande : on lui dit où les retrouver, puis on arrête.
+  if (enCours && ["numero", "email", "cp", "colis"].includes(enCours.etape) && sansLesInformations(message)) {
+    await ecrireEtat(conversationId, null);
+    return enCours.etape === "colis"
+      ? "Désolée ! Vous pouvez retrouver le **numéro de suivi du colis** dans l'**e-mail d'expédition** de votre commande " +
+          "(pensez à regarder dans vos spams). Revenez ensuite vers moi : je vous aiderai avec plaisir."
+      : "Désolée ! Vous pouvez retrouver ces informations dans l'**e-mail de confirmation** de votre commande " +
+          "(pensez à regarder dans vos spams). Revenez ensuite vers moi : je vous aiderai avec plaisir.";
   }
 
   // Produits cochés (ou décrits) : le message part tel quel à la conseillère.

@@ -74,6 +74,31 @@ export function insatisfaite(message: string): boolean {
 export const MESSAGE_PROPOSITION_CONSEILLERE =
   "Je suis désolée de ne pas avoir pu vous aider. Voulez-vous parler à une conseillère ?\n▸ " + TEXTE_BOUTON;
 
+// « Je n'arrive pas à payer / me connecter / créer mon compte », « impossible de valider mon panier »…
+const BLOCAGE_ACTION =
+  /\b((je )?(n )?(arrive|arrivons|parviens) (pas|plus)|(je )?(ne )?(peux|peut|pourrai|reussis) (pas|plus)|impossible|pas moyen|pas possible|ca (ne )?(me )?(laisse|permet) pas|(il|ca|le site|on) (ne )?(me )?(laisse|permet) pas) (de |d )?(a |au |aux )?(me |m |se |s |vous |y )?(payer|paye|connecter|connecte|reconnecter|logger|loguer|acceder|acces|inscrire|inscription|enregistrer|commander|acheter|passer (une |ma |la |mon |)?(commande|paiement)|(creer|ouvrir) (un |mon |une |ma |le |la |l |)?(compte|session|espace|identifiant|site|appli|application|page)|(valider|regler|finaliser|finir|terminer|faire|effectuer) (un |mon |une |ma |le |la |l |)?(panier|paiement|achat|commande|carte|compte|inscription|code)|(ajouter|mettre)( \S+){0,4} (au|dans le|dans mon|a mon) panier|utiliser (le site|l appli|l application|mon compte|ma carte)|changer (mon |le )?mot de passe|modifier (mon |le )?mot de passe|reinitialiser|recuperer (mon|le) (compte|mot de passe|acces)|aller sur (le site|mon compte|l appli))\b/;
+// « J'ai un problème avec mon compte », « bug sur le site », « mon paiement est bloqué »…
+const SUJET_SITE =
+  "(site|site internet|site web|compte|espace client|espace fidelite|mon espace|connexion|identifiant|identifiants|mot de passe|mdp|paiement|paiements|carte bancaire|carte bleue|cb|panier|application|appli|page|lien|inscription|abonnement|plateforme|service)";
+const PROBLEME_SUJET = new RegExp(
+  `\\b(probleme|problemes|souci|soucis|bug|bugs|beug|beugs|erreur|erreurs|bloque|bloquee|blocage|panne|dysfonctionnement)\\b(\\s+\\S+){0,4}?\\s+${SUJET_SITE}\\b|\\b${SUJET_SITE}\\b(\\s+\\S+){0,3}?\\s+(ne |n )?(marche|fonctionne|charge|s affiche|repond|passe|s ouvre|veut) (pas|plus|rien)\\b|\\b${SUJET_SITE}\\b(\\s+\\S+){0,3}?\\s+(bug|bugue|beug|beugue|plante|bloque|bloquee|refuse|refusee|inaccessible|en panne|hs)\\b`,
+);
+// Ce qui relève du suivi de commande / du remboursement : géré par son propre parcours.
+const SUJET_COMMANDE =
+  /\b(rembours\w*|colis|livraison|livre|livree|expedi\w*|suivi|tracking|retour|retourner|renvoyer|facture|manque|manquant|abime|casse|endommage|recu|recue)\b|\bcommande\b/;
+
+/** Problème sur le site, le compte, la connexion ou le paiement (sans parler d'une commande passée). */
+export function problemeSite(message: string): boolean {
+  const n = normaliser(message);
+  // « passer / valider / finaliser commande » = un achat en cours, pas une commande existante.
+  const sansAchat = n.replace(/\b(passer|valider|finaliser|terminer|faire|effectuer) (une |ma |la |mon |)?commande\b/g, "achat");
+  if (SUJET_COMMANDE.test(sansAchat)) return false;
+  return BLOCAGE_ACTION.test(n) || PROBLEME_SUJET.test(n);
+}
+
+export const MESSAGE_PROBLEME_SITE =
+  "Je suis désolée pour ce souci. Pour le régler au plus vite, voulez-vous parler à une conseillère ?\n▸ " + TEXTE_BOUTON;
+
 const ACCEPTE =
   /^(oui|ouais|ouai|oue|yes|ok|okay|d accord|daccord|volontiers|je veux bien|avec plaisir|go|carrement|bien sur|svp|s il vous plait|s il te plait)\b/;
 

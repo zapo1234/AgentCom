@@ -258,6 +258,10 @@ const POIDS_FAIBLE = new Map<string, number>([
   ["combien", 0.5],
   ["venir", 0.4],
   ["passe", 0.4],
+  // « des informations sur la formation » : le sujet est la formation, pas le mot « informations ».
+  ["information", 0.15],
+  ["info", 0.15],
+  ["renseignement", 0.15],
 ]);
 
 // ---------------------------------------------------------------------------
@@ -285,6 +289,9 @@ function similarite(a: string, b: string): number {
   if (a === b) return 1;
   if (a.length >= 4 && b.length >= 4 && (a.startsWith(b) || b.startsWith(a))) return 0.85;
   if (a.length < 4 || b.length < 4) return 0;
+  // Un mot qui n'est qu'un autre mot précédé d'un préfixe n'a pas le même sens :
+  // « information » ≠ « formation », « recommander » ≠ « commander ».
+  if (Math.abs(a.length - b.length) >= 2 && (a.endsWith(b) || b.endsWith(a))) return 0;
   const ta = trig(a);
   const tb = trig(b);
   let communs = 0;

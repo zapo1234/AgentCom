@@ -150,10 +150,18 @@ const DEMANDE_DANS_LE_MERCI =
 // Merci + un mot de remerciement chaleureux, sans demande : « merci pour le traitement », « merci pour tout »…
 const PAROLES_DE_MERCI = /\b(c est gentil|trop gentil|tres gentil|vous etes (top|super|geniale?s?|adorables?)|bon travail|bravo)\b/;
 
-/** « Merci pour le traitement », « merci pour votre aide », « super merci », « c'est gentil »… */
+// Accusé de réception (« bien noté », « c'est noté merci », « entendu », « parfait merci »…) :
+// le message n'est fait que de ces mots, et contient au moins une vraie marque d'accord.
+const ACCUSE_DE_RECEPTION =
+  /^((ok|okay|oki|d accord|daccord|oui|tres|bien|c est|cest|je|j ai|jai|note|notee|notes|je note|entendu|compris|recu|recue|parfait|super|top|nickel|impeccable|impec|genial|ca marche|ca roule|merci|mercii|beaucoup|encore|infiniment|a vous|bonne journee|bonne soiree|bonne fin de journee|bon week end|a bientot|au revoir|cordialement|madame|monsieur)\s*)+$/;
+const MARQUE_D_ACCORD =
+  /\b(note|notee|notes|entendu|compris|bien recu|bien recue|ca marche|ca roule|parfait|nickel|impeccable|impec|genial|super|top|tres bien|merci|mercii)\b/;
+
+/** « Merci pour le traitement », « merci pour votre aide », « bien noté », « c'est gentil »… */
 function estRemerciement(message: string): boolean {
   const n = normaliser(message);
   if (message.includes("?") || DEMANDE_DANS_LE_MERCI.test(n)) return false;
+  if (ACCUSE_DE_RECEPTION.test(n.trim()) && MARQUE_D_ACCORD.test(n) && n.split(" ").length <= 10) return true;
   if (PAROLES_DE_MERCI.test(n) && n.split(" ").length <= 12) return true;
   if (!MARQUES_DE_MERCI.test(n)) return false;
   // Un remerciement reste court ; au-delà, il cache sans doute une autre question.
