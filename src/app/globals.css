@@ -1310,3 +1310,311 @@ button:disabled {
     background: rgba(37, 99, 235, 0.08);
   }
 }
+
+/* Réponses de l'assistante : rond « E » + « Elyamaje support » */
+.entete-agent {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  margin-bottom: -4px;
+}
+.rond-agent {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--sur-accent);
+  font-family: var(--police-titre), Georgia, serif;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+.nom-agent {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--texte-doux);
+}
+
+/* Heure du début de la conversation */
+.chat-debut {
+  align-self: center;
+  font-size: 12px;
+  color: var(--texte-doux);
+  margin-bottom: 2px;
+}
+
+/* Bouton « revenir en bas » quand la cliente remonte dans le fil */
+.retour-en-bas {
+  position: sticky;
+  bottom: 4px;
+  align-self: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--bordure);
+  background: var(--carte);
+  color: var(--texte);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  z-index: 2;
+  animation: apparition 0.2s ease-out;
+}
+.retour-en-bas:hover {
+  background: var(--accent);
+  color: var(--sur-accent);
+}
+
+/* ---------------------------------------------------------------------------
+   Poste conseillère : menu et assistant Dolibarr
+   --------------------------------------------------------------------------- */
+.poste-menu {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--bordure);
+  border-radius: 999px;
+}
+.poste-onglet {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  border-radius: 999px;
+  padding: 6px 14px;
+  background: transparent;
+  color: var(--texte);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.poste-onglet.actif {
+  background: var(--accent);
+  color: var(--sur-accent);
+}
+.poste-onglet .poste-badge {
+  margin-right: 0;
+}
+.poste-onglet.actif .poste-badge {
+  background: var(--sur-accent);
+  color: var(--accent);
+}
+
+.poste-vue-dolibarr .doli {
+  grid-column: 1 / -1;
+}
+.doli {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.doli-entete {
+  justify-content: space-between;
+}
+.doli-fil {
+  max-width: 980px;
+  width: 100%;
+  margin: 0 auto;
+}
+.poste-msg.doli-reponse {
+  align-self: flex-start;
+  background: var(--bulle-agent);
+  white-space: normal;
+}
+.doli-reponse p {
+  margin: 0;
+}
+.doli-reponse p + p {
+  margin-top: 4px;
+}
+.doli-attente {
+  color: var(--texte-doux);
+  font-style: italic;
+}
+.doli-accueil {
+  margin: auto 0;
+  color: var(--texte-doux);
+  font-size: 14px;
+}
+.doli-exemples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.doli-choix {
+  display: inline-block;
+  margin: 4px 6px 0 0;
+  padding: 6px 12px;
+  border: 1px solid var(--bordure);
+  border-radius: 999px;
+  background: var(--carte);
+  color: var(--texte);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.doli-choix:hover {
+  border-color: var(--accent);
+}
+.doli-carte {
+  align-self: stretch;
+  padding: 12px 14px;
+  border: 1px solid var(--bordure);
+  border-radius: 14px;
+  background: var(--carte);
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: apparition 0.2s ease-out;
+}
+.doli-carte-titre {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+}
+.doli-infos,
+.doli-coord {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 13px;
+}
+.doli-doux {
+  color: var(--texte-doux);
+  font-weight: 400;
+}
+.doli-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.doli-table th {
+  text-align: left;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--texte-doux);
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--bordure);
+}
+.doli-table td {
+  padding: 6px;
+  border-bottom: 1px solid var(--bordure);
+  vertical-align: top;
+}
+.doli-table tr:last-child td {
+  border-bottom: none;
+}
+.doli-num {
+  text-align: right !important;
+  white-space: nowrap;
+}
+.doli-cliquable {
+  cursor: pointer;
+}
+.doli-cliquable:hover td {
+  background: var(--fond);
+}
+.doli-rupture {
+  color: var(--erreur-texte);
+  font-weight: 700;
+}
+.doli-statut {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.doli-vert { background: #ecfbf1; color: #16a34a; }
+.doli-rouge { background: #fef0f0; color: #dc2626; }
+.doli-bleu { background: #eff4ff; color: #2563eb; }
+.doli-gris { background: var(--fond); color: var(--texte-doux); }
+.doli-ligne-client {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--texte);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.doli-ligne-client:hover {
+  border-color: var(--accent);
+  background: var(--fond);
+}
+.doli-lien {
+  border: none;
+  padding: 0;
+  background: none;
+  color: var(--texte);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.doli-pdf {
+  color: var(--texte);
+  font-weight: 600;
+}
+.doli-factures {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+.doli-nombre {
+  align-items: center;
+  text-align: center;
+}
+.doli-gros {
+  font-size: 36px;
+  font-weight: 700;
+}
+@media (prefers-color-scheme: dark) {
+  .doli-vert { background: #12341f; color: #6ee7a0; }
+  .doli-rouge { background: #3a1616; color: #fca5a5; }
+  .doli-bleu { background: #172554; color: #93c5fd; }
+}
+@media (max-width: 760px) {
+  .poste-menu { order: 3; width: 100%; justify-content: center; }
+  .doli-table th:nth-child(2), .doli-table td:nth-child(2) { display: none; }
+}
+
+/* Création d'un client Colliship et de sa commande */
+.doli-creation { display: flex; flex-direction: column; gap: 10px; }
+.doli-section { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--texte-doux); border-top: 1px solid var(--bordure); padding-top: 8px; }
+.doli-formulaire { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px 12px; align-items: end; }
+.doli-formulaire label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--texte-doux); }
+.doli-formulaire .doli-large { grid-column: 1 / -1; }
+.doli-formulaire input,
+.doli-recherche-produit input,
+.doli-pied-creation select,
+.doli-qte { padding: 7px 9px; border: 1px solid var(--bordure); border-radius: 8px; background: var(--carte); color: inherit; font: inherit; font-size: 14px; }
+.doli-formulaire input:focus,
+.doli-recherche-produit input:focus { outline: none; border-color: var(--accent); }
+.doli-qte { width: 64px; text-align: right; padding: 4px 6px; }
+.doli-recherche-produit { display: flex; gap: 8px; }
+.doli-recherche-produit input { flex: 1; }
+.doli-resultats { display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow-y: auto; }
+.doli-a-choisir { display: flex; flex-direction: column; gap: 2px; }
+.doli-semblables { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 10px; background: var(--fond); }
+.doli-radio { display: flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+.doli-pied-creation { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.doli-pied-creation label { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.doli-choisi { border-color: var(--accent); background: var(--fond); }

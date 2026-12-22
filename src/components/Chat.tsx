@@ -23,7 +23,7 @@ const SUGGESTIONS = [
 ];
 
 const ACCUEIL =
-  "Bonjour et bienvenue chez Elyamaje ! Je suis votre conseillère en ligne. Posez-moi vos questions sur nos produits, la livraison, les retours ou nos formations.";
+  "Bonjour et bienvenue chez Elyamaje ! Je suis votre conseillère en ligne. Posez-moi vos questions sur nos produits, la livraison, les retours, nos formations, les partenariats, vos commandes, etc.";
 
 function nouvelId(): string {
   return crypto.randomUUID();
@@ -575,6 +575,37 @@ function NotationConseillere({
   );
 }
 
+/** « Aujourd'hui · 14:32 », « Hier · 09:05 » ou « 8 déc. · 16:40 ». */
+function heureDebut(iso: string): string {
+  const d = new Date(iso);
+  const heure = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  const jour = (x: Date) => x.toDateString();
+  const hier = new Date();
+  hier.setDate(hier.getDate() - 1);
+  const date =
+    jour(d) === jour(new Date())
+      ? "Aujourd'hui"
+      : jour(d) === jour(hier)
+        ? "Hier"
+        : d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+  return `${date} · ${heure}`;
+}
+
+/** Réponse de l'assistante (ni la cliente, ni une conseillère, ni un avis 🔔). */
+function estReponseAgent(m: { role: string; texte: string }): boolean {
+  return m.role === "assistant" && m.texte !== "" && !m.texte.startsWith("🔔") && !m.texte.startsWith("👩");
+}
+
+/** Rond « E » + « Elyamaje support » au-dessus des réponses de l'assistante. */
+function EnteteAgent() {
+  return (
+    <div className="entete-agent">
+      <span className="rond-agent" aria-hidden="true">E</span>
+      <span className="nom-agent">Elyamaje support</span>
+    </div>
+  );
+}
+
 export default function Chat() {
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -587,7 +618,11 @@ export default function Chat() {
   const [statut, setStatut] = useState("assistant");
   // Notes déjà données aux conseillères : { idAvis: note }.
   const [notes, setNotes] = useState<Record<string, number>>({});
+  // Heure du début de la conversation, affichée en haut du fil.
+  const [debut, setDebut] = useState<string | null>(null);
   const finRef = useRef<HTMLDivElement>(null);
+  // La cliente est remontée dans le fil : bouton pour redescendre.
+  const [loinDuBas, setLoinDuBas] = useState(false);
   const champRef = useRef<HTMLTextAreaElement>(null);
 
   // Reprend la conversation précédente du visiteur, s'il y en a une.
@@ -596,6 +631,7 @@ export default function Chat() {
     const id = existant ?? nouvelId();
     if (!existant) ecrireId(id);
     setConversationId(id);
+    setDebut(new Date().toISOString());
     fetch("/api/health")
       .then((r) => r.json())
       .then((d: { mode?: string }) => setModeSansIa(d.mode === "sans-ia"))
@@ -603,10 +639,11 @@ export default function Chat() {
     if (existant) {
       fetch(`/api/chat?conversationId=${encodeURIComponent(id)}`)
         .then((r) => (r.ok ? r.json() : { messages: [] }))
-        .then((d: { messages: Message[]; statut?: string; notes?: Record<string, number> }) => {
+        .then((d: { messages: Message[]; statut?: string; notes?: Record<string, number>; debut?: string | null }) => {
           setMessages(d.messages ?? []);
           setStatut(d.statut ?? "assistant");
           setNotes(d.notes ?? {});
+          if (d.debut) setDebut(d.debut);
         })
         .catch(() => {});
     }
@@ -694,6 +731,7 @@ export default function Chat() {
     setErreur(null);
     setStatut("assistant");
     setNotes({});
+    setDebut(new Date().toISOString());
     champRef.current?.focus();
   }
 
@@ -719,7 +757,16 @@ export default function Chat() {
         </button>
       </header>
 
-      <div className="chat-fil" aria-live="polite">
+      <div
+        className="chat-fil"
+        aria-live="polite"
+        onScroll={(e) => {
+          const f = e.currentTarget;
+          setLoinDuBas(f.scrollHeight - f.scrollTop - f.clientHeight > 200);
+        }}
+      >
+        {debut && <div className="chat-debut">{heureDebut(debut)}</div>}
+        <EnteteAgent />
         <div className="bulle bulle-agent">{ACCUEIL}</div>
 
         {messages.length === 0 && (
@@ -753,8 +800,9 @@ export default function Chat() {
               );
             })()
           ) : (
+            <Fragment key={i}>
+            {estReponseAgent(m) && !(i === 0 ? true : estReponseAgent(messages[i - 1])) && <EnteteAgent />}
             <div
-              key={i}
               className={`bulle ${
                 m.role === "user" ? "bulle-client" : m.texte.startsWith("👩") ? "bulle-agent bulle-conseillere" : "bulle-agent"
               }${
@@ -808,6 +856,7 @@ export default function Chat() {
                 );
               })()}
             </div>
+            </Fragment>
           ),
         )}
 
@@ -820,6 +869,19 @@ export default function Chat() {
         )}
 
         {erreur && <div className="chat-erreur" role="alert">{erreur}</div>}
+        {loinDuBas && (
+          <button
+            type="button"
+            className="retour-en-bas"
+            aria-label="Revenir aux derniers messages"
+            title="Revenir aux derniers messages"
+            onClick={() => finRef.current?.scrollIntoView({ behavior: "smooth", block: "end" })}
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path d="M12 16.5 5 9.5l1.4-1.4 5.6 5.6 5.6-5.6L19 9.5z" fill="currentColor" />
+            </svg>
+          </button>
+        )}
         <div ref={finRef} />
       </div>
 
@@ -853,7 +915,7 @@ export default function Chat() {
         </button>
       </form>
       <p className="chat-mention">
-        Assistant Elyamaje : nous vous répondons en temps réel. Pour toute question urgente, appelez-nous au 04 91 84 77 50.
+        Assistant Elyamaje : nous vous répondons en temps réel. Pour toute question urgente, demandez à parler à une conseillère directement.
       </p>
 
       {/* Page Elyamaje (suivi, fidélité) affichée par-dessus le chat : la conversation reste intacte dessous. */}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import AssistantDolibarr from "@/components/AssistantDolibarr";
 
 interface Resume {
   id: string;
@@ -116,6 +117,8 @@ export default function PosteConseillere() {
   const [detail, setDetail] = useState<Detail | null>(null);
   const [reponse, setReponse] = useState("");
   const [envoi, setEnvoi] = useState(false);
+  // Menu : conversations clientes ou assistant Dolibarr.
+  const [vue, setVue] = useState<"conversations" | "dolibarr">("conversations");
   const nbAttente = useRef(-1);
   const finRef = useRef<HTMLDivElement>(null);
 
@@ -158,6 +161,8 @@ export default function PosteConseillere() {
     setMotDePasse("");
     setEtat("poste");
   }
+
+  const allerALaConnexion = useCallback(() => setEtat("connexion"), []);
 
   async function seDeconnecter() {
     await fetch("/api/conseillere/connexion", { method: "DELETE" }).catch(() => {});
@@ -270,10 +275,47 @@ export default function PosteConseillere() {
     { titre: "Terminées (14 jours)", statut: "close" },
   ];
 
+  const nbAttenteListe = liste.filter((c) => c.statut === "attente").length;
+  const menu = (
+    <nav className="poste-menu" aria-label="Menu du poste">
+      <button
+        type="button"
+        className={`poste-onglet ${vue === "conversations" ? "actif" : ""}`}
+        onClick={() => setVue("conversations")}
+      >
+        💬 Conversations
+        {nbAttenteListe > 0 && <span className="poste-badge">{nbAttenteListe}</span>}
+      </button>
+      <button
+        type="button"
+        className={`poste-onglet ${vue === "dolibarr" ? "actif" : ""}`}
+        onClick={() => setVue("dolibarr")}
+      >
+        🔎 Dolibarr
+      </button>
+    </nav>
+  );
+
+  if (vue === "dolibarr") {
+    return (
+      <main className="poste poste-vue-dolibarr">
+        <header className="poste-entete">
+          <strong>Poste conseillère</strong>
+          {menu}
+          <button type="button" className="poste-lien" onClick={seDeconnecter}>
+            Se déconnecter
+          </button>
+        </header>
+        <AssistantDolibarr onDeconnexion={allerALaConnexion} />
+      </main>
+    );
+  }
+
   return (
     <main className={`poste ${choisie ? "poste-avec-conversation" : ""}`}>
       <header className="poste-entete">
         <strong>Poste conseillère</strong>
+        {menu}
         <label className="poste-prenom">
           Prénom :
           <input value={prenom} onChange={(e) => memoriserPrenom(e.target.value)} maxLength={30} />

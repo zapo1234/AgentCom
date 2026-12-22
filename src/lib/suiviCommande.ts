@@ -333,6 +333,48 @@ const SANS_INFOS =
   /\b(je (n |ne )?(ai|l ai|les ai|en ai) (pas|plus|aucune?|rien)|j ai (pas|plus|aucune?|rien)|j l ai pas|je (ne )?(sais|connais|trouve|retrouve|vois|me souviens|me rappelle|rappelle) (pas|plus|rien)|je sais pas|jsp|aucune idee|pas d idee|pas la moindre idee|je (l ai|les ai) (perdu|perdue|perdus|supprime|supprimee?s?|efface)|perdu (le|mon|ma|mes|l)|(je (ne )?)?(m en )?souviens plus|pas sous la main|pas avec moi)\b/;
 
 /** La cliente répond qu'elle n'a pas l'information demandée (sans la donner dans le même message). */
+// « Je vais chercher », « je suis en train de retrouver les infos », « je regarde dans mes mails », « un instant »…
+const VA_CHERCHER = new RegExp(
+  [
+    "\\bje vais (aller |le |la |les |l |)?(chercher|rechercher|regarder|voir|verifier|checker|fouiller|retrouver|trouver|recuperer|consulter|ouvrir)\\b",
+    "\\bj ?vais (chercher|regarder|voir|verifier|retrouver)\\b",
+    "\\bje (suis )?(en train|entrain) de (chercher|rechercher|regarder|verifier|retrouver|fouiller|consulter|trouver)\\b",
+    "\\bje (regarde|cherche|recherche|verifie|check|fouille|consulte|retrouve)\\b.{0,25}\\b(mail|mails|email|emails|e mail|messagerie|boite|commande|numero|confirmation|facture|info|infos|information|informations|code|telephone|portable|compte|spam|spams)\\b",
+    "^(ok |okay |oki |d accord |oui |ah |alors |)?(je (le |la |les |l |)?(regarde|cherche|recherche|verifie|check|retrouve))( ca)?( tout de suite| de suite| maintenant)?$",
+    "\\b(laissez|laisse) moi\\b",
+    "\\b(un|une|1|2|deux|quelques|petite|petit) (instant|instants|moment|minute|minutes|min|seconde|secondes|sec)\\b",
+    "\\b(attendez|patientez|attends moi|patiente)\\b",
+    "\\bje reviens\\b",
+    "\\bje vous (redis|reviens|recontacte|tiens au courant)\\b",
+  ].join("|"),
+);
+
+/** La cliente va chercher ses informations (« ok je vais chercher », « je regarde dans mes mails »…). */
+export function vaChercher(message: string): boolean {
+  // Elle donne déjà un numéro ou un e-mail : ce n'est pas une attente.
+  if (/\d{3,}|@/.test(message)) return false;
+  const n = normaliser(message).trim();
+  if (!n || sansLesInformations(message)) return false;
+  return VA_CHERCHER.test(n);
+}
+
+// Mots qui peuvent accompagner « je vais chercher » sans changer le sens.
+const MOTS_DE_RECHERCHE = new Set(
+  ("ok okay oki d accord oui ah alors bon bien merci beaucoup je j vais jvais aller le la les l ca cela tout de suite " +
+    "maintenant voir revoir chercher rechercher regarder verifier checker check fouiller retrouver trouver recuperer " +
+    "consulter ouvrir suis en train entrain regarde cherche recherche verifie fouille consulte retrouve dans sur mes mon ma " +
+    "mail mails email emails e messagerie boite spam spams commande numero confirmation info infos information informations " +
+    "code un une instant instants moment minute minutes min seconde secondes sec deux quelques petit petite laissez laisse " +
+    "moi attendez patientez attends patiente reviens vous redis recontacte tiens au courant et puis svp s il plait " +
+    "madame monsieur ce cette des du de").split(" "),
+);
+
+/** « Je vais chercher », « je vais voir », « un instant »… et rien d'autre (pas « je vais chercher un vernis »). */
+export function vaChercherSeulement(message: string): boolean {
+  if (!vaChercher(message)) return false;
+  return normaliser(message).split(" ").filter(Boolean).every((m) => MOTS_DE_RECHERCHE.has(m));
+}
+
 export function sansLesInformations(message: string): boolean {
   const n = normaliser(message);
   if (/\d{3,}|@/.test(message)) return false; // elle donne quand même un numéro ou un e-mail
@@ -398,13 +440,35 @@ const COMMANDE_EFFECTUEE = new RegExp(
 const AUTRE_SUJET =
   /\b(annul\w*|modifi\w*|changer|factur\w*|retour\w*|retourner|rembours\w*|echang\w*|manque\w*|manquant\w*|abime\w*|casse\w*|endommage\w*|erreur|mauvais\w*|code promo|promo|reduction|points|fidelite|comment (passer|faire une) commande|frais|tarif\w*|prix|cout\w*)\b/;
 
+const VOIR_COMMANDE =
+  /\b(voir|revoir|consulter|afficher|regarder|verifier|checker|acceder a|retrouver|connaitre|savoir|suivre|avoir des nouvelles de|ou trouver)( \S+){0,2}? (ma|mes|mon|la|les) (derniere |dernieres |)commandes?\b|\b(info|infos|information|informations|renseignement|renseignements|nouvelles|details|detail|point|precisions|historique) (sur|de|des|concernant|a propos de|pour) (ma|mes|mon|la) (derniere |dernieres |)commandes?\b|^(ma|mes|voir ma|voir mes) (derniere |)commandes?$/;
+
+const INFOS_COMMANDE =
+  "(numero|num|no|reference|ref|info|infos|information|informations|coordonnees|details|mail|email|e mail|adresse mail|adresse e mail|code postal|cp)";
+const PROPOSE_INFOS = new RegExp(
+  `\\b(je|j|on|puis je|dois je|est ce que je|faut il que je|je peux|je dois|je vais|peux je) (vous |te |)(communique|communiquer|donne|donner|envoie|envoyer|transmets|transmet|transmettre|passe|passer|fournis|fournir|ecris|ecrire|indique|indiquer|laisse|laisser|mets|mettre|renseigne|renseigner) (vous |te |)(le |mon |la |ma |les |mes |l |votre |vos |)${INFOS_COMMANDE}\\b` +
+    `|\\b(voulez vous|vous voulez|tu veux|il vous faut|vous faut il|(avez vous |vous avez |)besoin (de|d)) (le |mon |ma |mes |la |les |l |)${INFOS_COMMANDE}\\b`,
+);
+
+/** « Je vous communique le numéro de commande ? », « vous voulez mon e-mail ? »… (sans encore le donner). */
+export function proposeInfos(message: string): boolean {
+  if (/\d{3,}|@/.test(message)) return false;
+  const n = normaliser(message);
+  if (/\b(telephone|portable|tel|mobile|carte|iban|rib)\b/.test(n)) return false;
+  return PROPOSE_INFOS.test(n);
+}
+
 export function demandeSuivi(message: string): boolean {
   const n = normaliser(message);
+  // « Je vous communique le numéro de commande ? » : oui, et on lance la vérification habituelle.
+  if (proposeInfos(message)) return true;
   if (DEMANDE_SUIVI.test(n)) return true;
   // « Je n'ai pas reçu mon numéro de suivi », « aucun mail de suivi », « pas eu de lien de suivi »…
   if (PARLE_DU_SUIVI.test(n) && /\b(pas|jamais|aucun|aucune|rien|ou|donner|envoyer|avoir|obtenir|recevoir|besoin|veux|voudrais|aimerais|souhaite|souhaiterais|cherche|quel|quelle)\b/.test(n)) {
     return true;
   }
+  // « Je veux voir ma commande », « consulter mes commandes », « des infos sur ma commande »…
+  if (VOIR_COMMANDE.test(n)) return true;
   if (AUTRE_SUJET.test(n)) return false;
   // « Je n'ai toujours rien reçu », « j'ai rien reçu »
   if (/\b(rien|toujours pas|jamais) (recu|eu|arrive)\b/.test(n)) return true;
@@ -526,6 +590,11 @@ async function dialogue(message: string, conversationId: string): Promise<string
       ? "remboursement"
       : demandeProbleme(message);
   const nouvelleDemande = !!motif || (!etapeFinale && demandeSuivi(message));
+  // Sans dialogue en cours (par exemple après « retrouvez ces informations dans votre e-mail »),
+  // « je vais chercher », « je regarde dans mes mails »… : on lui dit qu'on l'attend.
+  if (!enCours && !nouvelleDemande && vaChercherSeulement(message)) {
+    return "D'accord, je vous attends ! Revenez vers moi dès que vous avez vos informations : je continuerai les recherches avec plaisir. Merci !";
+  }
   if (!enCours && !nouvelleDemande) return null;
 
   if (enCours && ABANDON.test(normaliser(message))) {
@@ -535,6 +604,16 @@ async function dialogue(message: string, conversationId: string): Promise<string
 
   // « Je n'ai pas les informations », « je ne sais pas », « je ne retrouve pas mon numéro »…
   // pendant les questions sur la commande : on lui dit où les retrouver, puis on arrête.
+  // « Ok je vais chercher », « je regarde dans mes mails », « un instant »… : on attend, sans « je n'ai pas compris ».
+  if (enCours && ["numero", "email", "cp", "colis"].includes(enCours.etape) && vaChercher(message)) {
+    const quoi = {
+      numero: "votre **numéro de commande**",
+      email: "votre **adresse e-mail**",
+      cp: "votre **code postal**",
+      colis: "le **numéro de suivi du colis**",
+    }[enCours.etape as "numero" | "email" | "cp" | "colis"];
+    return `D'accord, je vous attends ! Prenez votre temps : dès que vous avez ${quoi}, envoyez-le-moi et je continue les recherches. Merci !`;
+  }
   if (enCours && ["numero", "email", "cp", "colis"].includes(enCours.etape) && sansLesInformations(message)) {
     await ecrireEtat(conversationId, null);
     return enCours.etape === "colis"
@@ -542,6 +621,11 @@ async function dialogue(message: string, conversationId: string): Promise<string
           "(pensez à regarder dans vos spams). Revenez ensuite vers moi : je vous aiderai avec plaisir."
       : "Désolée ! Vous pouvez retrouver ces informations dans l'**e-mail de confirmation** de votre commande " +
           "(pensez à regarder dans vos spams). Revenez ensuite vers moi : je vous aiderai avec plaisir.";
+  }
+
+  // « Je vous communique le numéro de commande ? » en plein dialogue : oui, et on repose la question en cours.
+  if (enCours && ["numero", "email", "cp", "colis"].includes(enCours.etape) && proposeInfos(message)) {
+    return "Oui, bien sûr ! " + QUESTIONS[enCours.etape as "numero" | "email" | "cp" | "colis"];
   }
 
   // Produits cochés (ou décrits) : le message part tel quel à la conseillère.
@@ -598,6 +682,7 @@ async function dialogue(message: string, conversationId: string): Promise<string
       );
     }
     return (
+      (proposeInfos(message) ? "Oui, bien sûr ! " : "") +
       "Je vais vérifier où en est votre commande. J'ai besoin de **3 informations** : " +
       "votre numéro de commande, votre e-mail et votre code postal.\n\n" +
       QUESTIONS[etat.etape]

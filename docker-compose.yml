@@ -34,6 +34,9 @@ services:
       # Backend « preparation » pour le suivi de commande (clé envoyée dans l'en-tête X-API-KEY)
       NEXT_PUBLIC_API_URL_PREPARATION: ${NEXT_PUBLIC_API_URL_PREPARATION:-}
       NEXT_PUBLIC_API_URL_PREPARATION_API_KEY: ${NEXT_PUBLIC_API_URL_PREPARATION_API_KEY:-}
+      # Dolibarr pour l'assistant du poste conseillère (clé envoyée dans l'en-tête DOLAPIKEY)
+      DOLIBARR_URL: ${DOLIBARR_URL:-}
+      DOLIBARR_API_KEY: ${DOLIBARR_API_KEY:-}
     volumes:
       # La FAQ est lue depuis votre dossier : modifiez-la puis « docker compose restart app ».
       - ./donnees:/app/donnees:ro

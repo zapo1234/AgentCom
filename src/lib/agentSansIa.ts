@@ -171,8 +171,101 @@ function estRemerciement(message: string): boolean {
   );
 }
 
+// ---------------------------------------------------------------------------
+// Compliments (« c'est excellent ce nouveau service », « vous êtes géniale »…), fautes comprises
+// ---------------------------------------------------------------------------
+
+// Mots qui font le compliment (au moins un).
+const MOTS_COMPLIMENT = [
+  "excellent", "excellente", "excelent", "genial", "geniale", "super", "top", "parfait", "parfaite", "formidable",
+  "magnifique", "incroyable", "bravo", "merveilleux", "merveilleuse", "extraordinaire", "fantastique", "efficace",
+  "pratique", "utile", "rapide", "cool", "sympa", "chouette", "impressionnant", "impressionnante", "remarquable",
+  "felicitations", "felicitation", "adore", "aime", "satisfaite", "satisfait", "ravie", "ravi", "contente", "content",
+  "recommande", "meilleur", "meilleure", "agreable", "facile", "simple", "clair", "claire", "gentille", "gentil",
+  "adorable", "professionnel", "professionnelle", "nickel", "impeccable", "gg", "wow", "waouh", "woaw", "trop bien",
+];
+// Mots qui peuvent l'accompagner sans changer le sens.
+const MOTS_AUTOUR = [
+  "c", "est", "cest", "c etait", "etait", "ce", "cette", "cet", "ces", "le", "la", "les", "l", "un", "une", "des", "de",
+  "du", "nouveau", "nouvelle", "service", "chat", "tchat", "assistant", "assistante", "application", "appli", "site",
+  "outil", "idee", "initiative", "systeme", "fonctionnalite", "vous", "tu", "etes", "es", "votre", "ton", "vos",
+  "equipe", "travail", "reponse", "reponses", "aide", "accueil", "vraiment", "trop", "tres", "tellement", "si",
+  "vraiment", "franchement", "carrement", "grave", "juste", "absolument", "bien", "j", "je", "ai", "suis", "a", "au",
+  "aux", "pour", "avec", "et", "ca", "cela", "quel", "quelle", "merci", "mercii", "beaucoup", "encore", "elyamaje",
+  "bon", "bonne", "beau", "belle", "idee", "bravo", "felicitations", "chapeau", "continuez", "comme", "ca", "ainsi",
+  "!", "madame", "monsieur", "mesdames", "bonjour", "bonsoir", "rien", "dire", "vraiment", "super", "me", "m", "plait",
+  "plaisir", "fait", "trouve", "y", "en", "tout", "toute", "toutes", "ici", "se", "sa", "son", "joue", "initiative",
+];
+
+// Trop courants dans un simple « super merci » pour être un compliment à eux seuls.
+const MOTS_FAIBLES = ["super", "top", "parfait", "parfaite", "nickel", "impeccable", "cool", "clair", "claire", "gentil", "gentille"];
+const SUJETS_COMPLIMENT = [
+  "service", "chat", "tchat", "assistant", "assistante", "application", "appli", "site", "outil", "idee", "initiative",
+  "systeme", "fonctionnalite", "vous", "tu", "etes", "equipe", "travail", "accueil", "nouveau", "nouvelle",
+];
+
+/** Lettres répétées réduites (« exxcellentt » → « excelent ») pour tolérer les fautes de frappe. */
+function sansDoublons(mot: string): string {
+  return mot.replace(/(.)\1+/g, "$1");
+}
+
+/** Distance d'édition (Levenshtein), limitée aux petits mots. */
+function distance(a: string, b: string): number {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      // Deux lettres inversées (« exellnet ») comptent pour une seule faute.
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  }
+  return d[a.length][b.length];
+}
+
+/** Le mot ressemble à l'un de ceux de la liste, malgré une ou deux fautes. */
+function ressemble(mot: string, liste: string[]): boolean {
+  const m = sansDoublons(mot);
+  return liste.some((ref) => {
+    const r = sansDoublons(ref);
+    if (m === r) return true;
+    if (m.length < 5 || r.length < 5) return false;
+    return distance(m, r) <= (r.length >= 8 ? 2 : 1);
+  });
+}
+
+const PAS_UN_COMPLIMENT = /\b(pas|ne|n|nul|nulle|mauvais|mauvaise|horrible|decue|decu|deception|dommage|bof|mais|probleme|souci)\b/;
+const MOTS_QUESTION = /\b(comment|pourquoi|quand|combien|quel est|quelle est|quels sont|ou est|est ce|pouvez|pourriez|peux tu|je veux|je voudrais|j aimerais)\b/;
+
+/** « C'est excellent ce nouveau service », « vous êtes géniale », « trop bien ce chat »… même avec des fautes. */
+export function estCompliment(message: string): boolean {
+  if (message.includes("?")) return false;
+  const n = normaliser(message).trim();
+  if (!n || PAS_UN_COMPLIMENT.test(n) || MOTS_QUESTION.test(n)) return false;
+  const mots = n.split(" ").filter(Boolean);
+  if (mots.length > 20) return false;
+  const texte = " " + mots.join(" ") + " ";
+  // « trop bien », « tres bien », « pas mal » ne sont pas des mots seuls.
+  const compliment =
+    /\b(trop|tres|vraiment|tellement|si) bien\b|\bbien joue\b|\bchapeau\b|\b(bonne|belle|super|excellente) (idee|initiative)\b/.test(texte) ||
+    mots.some((m) => ressemble(m, MOTS_COMPLIMENT));
+  if (!compliment) return false;
+  // « Super merci », « top merci » restent de simples remerciements : il faut un vrai compliment
+  // ou un sujet (« ce service », « vous êtes… »).
+  const fort = mots.some((m) => ressemble(m, MOTS_COMPLIMENT) && !ressemble(m, MOTS_FAIBLES));
+  const sujet = mots.some((m) => SUJETS_COMPLIMENT.includes(m) || ressemble(m, SUJETS_COMPLIMENT));
+  if (!fort && !sujet && !/\b(trop|tellement) bien\b|\bbien joue\b|\bchapeau\b|\b(bonne|belle) (idee|initiative)\b/.test(texte)) return false;
+  // Tous les autres mots doivent être neutres : sinon la cliente parle d'autre chose (un produit, une commande…).
+  return mots.every((m) => ressemble(m, MOTS_COMPLIMENT) || MOTS_AUTOUR.includes(m) || ressemble(m, MOTS_AUTOUR));
+}
+
+export const REPONSE_COMPLIMENT =
+  "Merci beaucoup, ça me fait très plaisir ! Je suis là pour vous aider : n'hésitez pas si vous avez une question.";
+
 function reponseCourtoisie(message: string): string | null {
   const n = normaliser(message);
+  // Compliment sur le service (« c'est excellent ce nouveau service ») : on remercie.
+  if (estCompliment(message)) return REPONSE_COMPLIMENT;
   // Remerciement sans nouvelle question (« merci pour les informations ») : on ne cherche pas dans la FAQ.
   if (estRemerciement(message)) {
     return "Avec plaisir ! Au plaisir de vous retrouver chez Elyamaje. N'hésitez pas si vous avez une autre question, je reste à votre disposition.";
@@ -187,7 +280,7 @@ function reponseCourtoisie(message: string): string | null {
     if (mots.some((m) => REMERCIEMENTS.has(m))) {
       return "Avec plaisir ! Avez-vous une autre question ?";
     }
-    return "Bonjour je suis l'assitante Elyamaje ! Comment puis-je vous aider ? Vous pouvez me poser vos questions sur nos produits, la livraison, les retours ou nos formations.";
+    return "Bonjour, je suis l'assistante Elyamaje ! Comment puis-je vous aider ? Vous pouvez me poser vos questions sur nos produits, la livraison, les retours, nos formations, les partenariats, vos commandes, etc.";
   }
   return null;
 }
@@ -264,6 +357,12 @@ export async function repondreSansIa(
   const politesse = reponseCourtoisie(message);
   if (politesse) return politesse;
 
+  // « Qui êtes-vous ? », « donnez-moi des informations sur votre société »… : la présentation d'Elyamaje.
+  if (demandePresentation(message)) {
+    const presentation = toutesLesEntrees.find((e) => normaliser(e.question) === "qui est elyamaje");
+    if (presentation) return preparerReponse(presentation.reponse);
+  }
+
   // Phrase identique à une question ou à une formulation connue (« où est mon colis ») : réponse directe.
   const n = normaliser(message);
   const exacte = toutesLesEntrees.find(
@@ -339,6 +438,36 @@ export async function repondreSansIa(
 
   // Phrase non comprise ou hors des grands sujets : phrase simple, sans liste de questions.
   return PAS_COMPRIS;
+}
+
+const SOCIETE = "(societe|entreprise|marque|boite|boutique|compagnie|maison|structure|enseigne|histoire|activite)";
+const PRESENTATION = new RegExp(
+  [
+    // « Qui êtes-vous », « vous êtes qui », « je veux savoir qui vous êtes », « c'est qui Elyamaje »
+    "\\bqui (etes|etes vous|est ce|vous etes|est elyamaje|sont elyamaje)\\b",
+    "\\bvous etes qui\\b",
+    "\\bqui (vous )?(ete|etez|ettes)\\b",
+    "\\b(connaitre|decouvrir|savoir) (votre|ta|l|cette) (histoire|societe|entreprise|marque|activite)\\b",
+    "\\bc est qui\\b",
+    "\\bqui se cache derriere\\b",
+    // « Présentez-vous », « présentation de votre entreprise »
+    "\\b(presentez vous|presente toi|presentez votre|presenter votre|presentation de (votre|la|l|cette))\\b",
+    // « Donnez-moi les informations sur votre société », « parlez-moi de votre entreprise »
+    `\\b(information|informations|info|infos|renseignement|renseignements|en savoir plus|en savoir davantage|savoir plus|parlez moi|parle moi|dites moi|dis moi|raconte|racontez|connaitre|decouvrir|presentation)\\b(\\s+\\S+){0,4}?\\s+(sur|de|d)\\s+((votre|ta|la|cette|l|ton)\\s*${SOCIETE}|vous|elyamaje)\\b`,
+    // « C'est quoi votre société », « que fait votre entreprise », « quelle est votre activité »
+    "\\b(c est quoi|qu est ce que|que fait|que font|que faites vous|vous faites quoi|vous faites dans quoi|quel est|quelle est)\\s+(votre|ta|la|cette|l)\\s*(societe|entreprise|marque|boite|compagnie|activite|metier|domaine)\\b",
+    "\\bvotre (societe|entreprise|marque|boite|compagnie) (fait|c est) (quoi|qui)\\b",
+  ].join("|"),
+);
+// Une question précise sur un service ou une commande garde sa propre réponse.
+const PAS_LA_PRESENTATION =
+  /\b(play|academie|formation|formations|fidelite|lab|produit|produits|commande|colis|livraison|rembours\w*|retour|paiement|facture|adresse|situe|situes|horaire|horaires|telephone|contact|reseaux|instagram|facebook|tiktok|prix|tarif|vsp|vernis|gel|lampe|code|ou|compte|site)\b/;
+
+/** « Qui êtes-vous ? », « je veux savoir qui vous êtes », « donnez-moi les informations sur votre société »… */
+export function demandePresentation(message: string): boolean {
+  const n = normaliser(message);
+  if (PAS_LA_PRESENTATION.test(n)) return false;
+  return PRESENTATION.test(n);
 }
 
 export const PAS_COMPRIS =

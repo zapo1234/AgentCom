@@ -14,7 +14,7 @@
 **Réponse :** Elyamaje est une marque française spécialisée dans l'onglerie : gels UV/LED, vernis semi-permanents, produits de préparation et de finition, nail art, matériel et accessoires. Nos produits sont développés par notre laboratoire, Elyamaje Lab. Nous proposons aussi des formations en prothésie ongulaire dans notre académie à Marseille.
 
 ### Q : Où êtes-vous situés ?
-**Formulations clients :** votre adresse / vous êtes où / je peux passer en boutique ? / c'est à Marseille ?
+**Formulations clients :** votre adresse / vous êtes où / je peux passer en boutique ? / c'est à Marseille ? / où vous trouvez-vous / vous vous trouvez où / où êtes-vous / où êtes-vous basés / où se trouve votre boutique / où se trouve la boutique / où est votre boutique / où est votre magasin / c'est où chez vous
 **Réponse :** Notre boutique et notre centre de formation se trouvent au **16 Boulevard Gueidon, 13013 Marseille**. La boutique est ouverte **du lundi au vendredi de 9h00 à 17h30**.
 [À COMPLÉTER : accès (métro/bus), parking, ouverture le samedi ?]
 
@@ -29,7 +29,7 @@ Voulez-vous aussi parler à une conseillère en temps réel ?
 [À VÉRIFIER : numéros et adresse e-mail à jour]
 
 ### Q : Êtes-vous présents sur les réseaux sociaux ?
-**Formulations clients :** votre insta / vous êtes sur tiktok ? / je veux voir vos réalisations
+**Formulations clients :** votre insta / vous êtes sur tiktok ? / je veux voir vos réalisations / comment vous suivre / où vous suivre / on peut vous suivre / je veux vous suivre / comment vous suivre sur les réseaux / vous suivre sur instagram / votre instagram / votre facebook / votre tiktok / vos réseaux sociaux / vos réseaux
 **Réponse :** Oui, retrouvez-nous sur Instagram, Facebook et TikTok. Nous avons aussi l'application **Elyamaje Play** (tutoriels).
 [À COMPLÉTER : noms exacts des comptes]
 

@@ -3,7 +3,6 @@ import { faireRepondreAgent } from "@/lib/agent";
 import { PAS_COMPRIS, estReponseEchec, repondreSansIa } from "@/lib/agentSansIa";
 import {
   MESSAGE_ATTENTE,
-  MESSAGE_HORS_HORAIRES,
   MESSAGE_PROBLEME_SITE,
   MESSAGE_PROPOSITION_CONSEILLERE,
   TEXTE_BOUTON,
@@ -13,10 +12,12 @@ import {
   changerStatut,
   demandeConseillere,
   horairesOuverts,
+  messageHorsHoraires,
   lireStatut,
   noterReponse,
 } from "@/lib/conseillere";
 import { notesConversation } from "@/lib/avis";
+import { pool } from "@/lib/db";
 import { modeAgent } from "@/lib/mode";
 import {
   PROPOSITION_REMBOURSEMENT,
@@ -47,7 +48,10 @@ export async function GET(req: Request) {
   const historique = await chargerHistorique(id);
   const { statut } = await lireStatut(id);
   const notes = await notesConversation(id);
-  return Response.json({ messages: versAffichage(historique), statut, notes });
+  // Début de la conversation (affiché en haut du chat).
+  const { rows } = await pool.query<{ cree_le: Date }>("SELECT cree_le FROM conversations WHERE id = $1", [id]);
+  const debut = rows[0]?.cree_le?.toISOString() ?? null;
+  return Response.json({ messages: versAffichage(historique), statut, notes, debut });
 }
 
 /** POST /api/chat : envoie un message et reçoit la réponse en flux continu. */
@@ -94,7 +98,7 @@ export async function POST(req: Request) {
   // « Je veux parler à quelqu'un », ou « oui » juste après « voulez-vous parler à une conseillère ? ».
   const derniereReponse = versAffichage(historique).filter((m) => m.role === "assistant").at(-1)?.texte;
   if (demandeConseillere(message) || accepteConseillere(message, derniereReponse)) {
-    const texte = horairesOuverts() ? MESSAGE_ATTENTE : MESSAGE_HORS_HORAIRES;
+    const texte = horairesOuverts() ? MESSAGE_ATTENTE : messageHorsHoraires();
     await changerStatut(conversationId, "attente");
     await enregistrerMessages(conversationId, [{ role: "assistant", content: [{ type: "text", text: texte }] }]);
     return new Response(texte, { headers: entetesTexte("attente") });
@@ -111,7 +115,7 @@ export async function POST(req: Request) {
   const suivi = await repondreSuivi(message, conversationId);
   if (suivi && "transmettre" in suivi) {
     // Produit manquant / endommagé : le message de la cliente (n° de commande + produits) part à la conseillère.
-    const texte = horairesOuverts() ? MESSAGE_ATTENTE : MESSAGE_HORS_HORAIRES;
+    const texte = horairesOuverts() ? MESSAGE_ATTENTE : messageHorsHoraires();
     await changerStatut(conversationId, "attente");
     await enregistrerMessages(conversationId, [{ role: "assistant", content: [{ type: "text", text: texte }] }]);
     return new Response(texte, { headers: entetesTexte("attente") });

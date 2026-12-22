@@ -61,9 +61,19 @@ export function demandeConseillere(message: string): boolean {
 const INSATISFACTION =
   /\b(je (ne )?(trouve|trouvais) (pas|aucune?|rien)|pas (trouve|eu) (de |la |ma |une )?(solution|reponse)|(pas|aucune|toujours pas|toujours aucune) (de )?(solution|reponse) a (ma|mon|mes) (demande|question|probleme|souci)|(ca|cela|vous|tu|votre reponse|ta reponse|vos reponses) (ne )?(m )?(aide|aidez|aident) pas|(ca|cela) (ne )?(m )?(aide|sert) (a )?rien|(ca|cela) (ne )?(resout|regle) (pas|rien)|toujours pas (de )?(solution|reponse)|je (ne )?comprends (pas|rien) (a )?(votre|ta|la|vos|tes) reponse|vous (ne )?(me )?(comprenez|repondez) pas|tu (ne )?(me )?(comprends|reponds) pas|je (suis|reste) bloquee?|personne (ne )?(me )?repond)\b/;
 
+// « Je n'ai pas la réponse que je souhaite », « pas la bonne réponse », « ce n'est pas ce que je cherche »,
+// « vous n'avez pas compris ma question », « rien ne correspond »…
+const PAS_LA_BONNE_REPONSE =
+  /\b(pas|plus|jamais) (encore |toujours )?(eu |obtenu |trouve |vu |)(la |ma |une |de |d |votre |vos |)(bonne |vraie |)(reponse|reponses)\b(?! (a|de|par) (mon|ma|mes|votre|vos) (mail|email|e mail|message|courrier|appel))|\bmauvaise(s)? reponse(s)?\b|\breponse(s)? (que |qu )(je|j)\b|\b(reponse|reponses|ca|cela|ceci|rien) (ne |n )?(me )?(convient|conviennent|correspond|correspondent|repond|repondent|colle) (pas|a rien|plus)\b|\brien ne (correspond|convient|colle)\b|\b(ca|cela|vous|tu) (ne |n )?(repond|repondez|reponds) (pas|jamais) a (ma|mes|la) (question|questions|demande)\b|\b(c|ce|cela) (n )?(est|etait) pas (du tout |vraiment )?(ca|ma question|ma demande|ce que)\b|\bpas (du tout )?ce que je\b|\b(vous|tu) (n |ne )?(avez|as) (pas|rien) compris\b|\bje cherche autre chose\b|\b(pas|jamais) trouvee? mon bonheur\b|\btrouve (pas|plus) mon bonheur\b|\b(arrive|parviens) (pas|plus) a (avoir|obtenir|trouver) (une |la |de |ma |une )?(reponse|solution|information|ce que)\b/;
+// « Je n'arrive pas à trouver ce que je veux », « je trouve pas ce que je cherche »…
+const CE_QUE_JE_VEUX =
+  /\bce (que|qu) (je |j )?(veux|voulais|voudrais|cherche|cherchais|demande|demandais|souhaite|souhaitais|attends|attend|attendais|desire|voulait|veut)\b/;
+
 /** La cliente dit que l'assistante ne l'aide pas : on lui propose une conseillère. */
 export function insatisfaite(message: string): boolean {
   const n = normaliser(message);
+  if (PAS_LA_BONNE_REPONSE.test(n)) return true;
+  if (CE_QUE_JE_VEUX.test(n) && /\b(pas|plus|rien|jamais|aucun|aucune|n arrive|narrive)\b/.test(n)) return true;
   // « Je ne trouve pas mon colis / la couleur » sont de vraies questions : on exige « solution » ou « réponse ».
   if (/\bje (ne )?(trouve|trouvais) (pas|aucune?|rien)\b/.test(n) && !/\b(solution|reponse|aide)\b/.test(n)) {
     return INSATISFACTION.test(n.replace(/\bje (ne )?(trouve|trouvais) (pas|aucune?|rien)\b/, ""));
@@ -72,7 +82,7 @@ export function insatisfaite(message: string): boolean {
 }
 
 export const MESSAGE_PROPOSITION_CONSEILLERE =
-  "Je suis désolée de ne pas avoir pu vous aider. Voulez-vous parler à une conseillère ?\n▸ " + TEXTE_BOUTON;
+  "Je suis désolée de ne pas avoir pu vous aider. Souhaitez-vous parler à une conseillère directement ?\n▸ " + TEXTE_BOUTON;
 
 // « Je n'arrive pas à payer / me connecter / créer mon compte », « impossible de valider mon panier »…
 const BLOCAGE_ACTION =
@@ -134,6 +144,22 @@ export const MESSAGE_HORS_HORAIRES =
   `${PREFIXE_NOTICE}Nos conseillères sont disponibles du lundi au vendredi, de 9h00 à 17h30. ` +
   "Laissez-nous ici votre **e-mail ou votre numéro de téléphone**, votre **numéro de commande** si vous en avez un, " +
   "et votre demande : nous vous recontacterons dès la réouverture.";
+
+/** Samedi ou dimanche (heure de Paris). */
+export function estWeekEnd(date = new Date()): boolean {
+  const jour = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", weekday: "short" }).format(date);
+  return jour === "Sat" || jour === "Sun";
+}
+
+export const MESSAGE_WEEK_END =
+  `${PREFIXE_NOTICE}Nos conseillères sont disponibles du **lundi au vendredi, de 9h00 à 17h30**. ` +
+  "Laissez-nous ici votre **e-mail ou votre numéro de téléphone**, votre **numéro de commande** si vous en avez un, " +
+  "et votre demande : une conseillère vous recontactera **lundi prochain** pour traiter votre requête.";
+
+/** Message quand la cliente demande une conseillère en dehors des horaires (le week-end : rappel le lundi). */
+export function messageHorsHoraires(date = new Date()): string {
+  return estWeekEnd(date) ? MESSAGE_WEEK_END : MESSAGE_HORS_HORAIRES;
+}
 
 // ---------------------------------------------------------------------------
 // Connexion du poste conseillère (un seul mot de passe, dans .env)
